@@ -16,7 +16,7 @@ export const mdxComponents: MDXComponents = {
   h2: ({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) => (
     <h2
       className={cn(
-        'text-foreground font-display mt-10 mb-2 text-xl font-bold tracking-tight md:text-2xl',
+        'text-foreground font-display mt-12 mb-3 text-xl leading-tight md:text-2xl',
         className
       )}
       {...props}
@@ -33,7 +33,7 @@ export const mdxComponents: MDXComponents = {
   ),
   p: ({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) => (
     <p
-      className={cn('text-foreground/90 mt-2 leading-7', className)}
+      className={cn('text-foreground/90 mt-3 leading-[1.7]', className)}
       {...props}
     />
   ),

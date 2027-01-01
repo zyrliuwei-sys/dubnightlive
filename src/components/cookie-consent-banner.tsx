@@ -42,7 +42,7 @@ export function CookieConsentBanner({
       aria-live="polite"
       aria-labelledby="cookie-consent-title"
       aria-describedby="cookie-consent-description"
-      className="bg-popover text-popover-foreground animate-in fade-in slide-in-from-bottom-4 fixed inset-x-4 bottom-4 z-50 rounded-xl border p-5 shadow-lg sm:right-auto sm:bottom-6 sm:left-6 sm:w-[26rem]"
+      className="bg-popover text-popover-foreground animate-in fade-in slide-in-from-bottom-4 border-foreground fixed inset-x-4 bottom-4 z-50 border-2 p-5 shadow-lg sm:right-auto sm:bottom-6 sm:left-6 sm:w-[26rem]"
     >
       <button
         type="button"

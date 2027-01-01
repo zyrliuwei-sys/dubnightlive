@@ -1,71 +1,91 @@
+import type { ReactNode } from 'react';
 import type { Clip } from '@/features/dubbing/clips';
+import type { Microphone } from '@/features/dubbing/recorder';
 
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
 
-import { RoleBadge } from './role-badge';
 import { useCue } from './use-cue';
+import { VoiceTrace } from './voice-trace';
 
-/** Teleprompter: who speaks now, their line, and what comes next. */
+/**
+ * The line to say, in its role's color. It changes as soon as a line is over,
+ * so the next one can be read ahead.
+ */
 export function CuePrompt({
   clip,
+  mic,
   getMs,
+  children,
 }: {
   clip: Clip;
+  mic: Microphone | null;
   getMs: () => number;
+  children?: ReactNode;
 }) {
   const { current, next, progressRef } = useCue(clip, getMs);
   const line = current ?? next;
-  const after = current ? next : null;
+  const after = line ? clip.cues[clip.cues.indexOf(line) + 1] : undefined;
   return (
     <div
       className={cn(
-        'bg-card min-h-36 rounded-xl border-2 p-4 transition-colors',
-        current?.role === 'A' && 'border-[var(--role-a)]',
-        current?.role === 'B' && 'border-[var(--role-b)]'
+        'paper page-x border-foreground relative flex flex-1 flex-col border-t-2 transition-colors duration-200 motion-reduce:transition-none max-lg:pb-28 lg:pb-5',
+        line
+          ? line.role === 'A'
+            ? 'bg-[var(--role-a)]'
+            : 'bg-[var(--role-b)]'
+          : 'bg-white'
       )}
     >
-      {line ? (
-        <>
-          <p className="flex items-center gap-2 text-sm font-semibold">
-            <RoleBadge role={line.role} />
-            {clip.roles[line.role]}
-            {!current && (
-              <span className="text-muted-foreground font-normal">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-2">
+        <div
+          ref={progressRef}
+          className="bg-pen h-full origin-left"
+          style={{ transform: 'scaleX(0)' }}
+        />
+      </div>
+      <div className="flex min-h-48 flex-1 flex-col justify-center pt-6 pb-3 lg:min-h-36">
+        {line ? (
+          <>
+            <p className="text-lg font-bold uppercase lg:text-xl">
+              {clip.roles[line.role]}
+              <span
+                className={cn(
+                  'ml-3 font-normal normal-case',
+                  current && 'invisible'
+                )}
+              >
                 {m['dub.studio.get_ready']()}
               </span>
-            )}
-          </p>
-          <p
-            className={cn(
-              'font-display mt-2 text-2xl leading-tight font-bold text-balance sm:text-3xl',
-              !current && 'text-muted-foreground'
-            )}
-          >
-            {line.text}
-          </p>
-          <div className="bg-muted mt-3 h-1.5 overflow-hidden rounded-full">
-            <div
-              ref={progressRef}
-              className={cn(
-                'h-full origin-left',
-                line.role === 'A' ? 'bg-[var(--role-a)]' : 'bg-[var(--role-b)]'
-              )}
-              style={{ transform: 'scaleX(0)' }}
-            />
-          </div>
-          {after && (
-            <p className="text-muted-foreground mt-2 text-sm">
-              {m['dub.studio.next_line']({
-                role: clip.roles[after.role],
-                line: after.text,
-              })}
             </p>
-          )}
-        </>
-      ) : (
-        <p className="text-muted-foreground">{m['dub.studio.last_beat']()}</p>
-      )}
+            <p
+              className={cn(
+                'mt-1 text-balance',
+                line.rewritten
+                  ? 'pen text-[clamp(3.6rem,min(7.4vw,11.5dvh),8rem)] leading-[0.8]'
+                  : 'font-display text-[clamp(2.2rem,5.4vw,5.2rem)] leading-none'
+              )}
+            >
+              {line.text}
+            </p>
+          </>
+        ) : (
+          <p className="font-display text-3xl lg:text-4xl">
+            {m['dub.studio.last_beat']()}
+          </p>
+        )}
+      </div>
+      <VoiceTrace clip={clip} mic={mic} getMs={getMs} />
+      <div className="mt-2 flex min-h-13 items-center justify-between gap-6">
+        <p className="text-base font-medium lg:text-lg">
+          {after &&
+            m['dub.studio.next_line']({
+              role: clip.roles[after.role],
+              line: after.text,
+            })}
+        </p>
+        {children}
+      </div>
     </div>
   );
 }

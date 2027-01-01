@@ -18,7 +18,7 @@ const tmp = mkdtempSync(path.join(tmpdir(), 'brand-'));
 const shots = [
   ['share-card.html', 1200, 630, 'public/imgs/share-card.jpg'],
   ['icon.html', 512, 512, 'public/icon-512.png'],
-  ['board.html', 1600, 2260, 'docs/brand/brand-board.png'],
+  ['board.html', 1600, 1960, 'docs/brand/brand-board.png'],
 ];
 try {
   for (const [page, width, height, out] of shots) {

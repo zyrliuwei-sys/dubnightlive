@@ -4,7 +4,6 @@ import { Link } from '@/core/i18n/navigation';
 import { envConfigs } from '@/config';
 import { cn } from '@/lib/utils';
 import { LocaleSelector } from '@/components/locale-selector';
-import { Wordmark } from '@/components/wordmark';
 
 export interface FooterColumn {
   title: string;
@@ -48,14 +47,13 @@ export function SiteFooter({
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-secondary text-secondary-foreground">
-      <div className="mx-auto max-w-[89rem] px-4 pt-14 pb-6 sm:px-6 sm:pt-20 lg:px-10">
+    <footer className="border-foreground border-t-2">
+      <div className="page-x pt-14 pb-6">
         {tagline && (
-          <p className="font-display mb-12 w-full text-3xl leading-[1.1] font-extrabold tracking-tight sm:text-5xl">
+          <p className="font-display mb-12 max-w-[20em] text-3xl text-balance">
             {tagline}
           </p>
         )}
-
         {columns && columns.length > 0 && (
           <div
             className={cn(
@@ -69,7 +67,7 @@ export function SiteFooter({
           >
             {columns.map((col) => (
               <div key={col.title} className="space-y-5">
-                <p className="text-foreground text-[13px] font-semibold tracking-wide">
+                <p className="text-foreground text-base font-semibold">
                   {col.title}
                 </p>
                 <ul className="space-y-2">
@@ -79,7 +77,7 @@ export function SiteFooter({
                         <button
                           type="button"
                           onClick={link.onClick}
-                          className="text-muted-foreground hover:text-foreground inline-flex min-h-8 items-center text-sm transition-colors"
+                          className="text-muted-foreground hover:text-foreground inline-flex min-h-8 items-center text-base transition-colors"
                         >
                           {link.label}
                         </button>
@@ -88,7 +86,7 @@ export function SiteFooter({
                           href={link.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-muted-foreground hover:text-foreground inline-flex min-h-8 items-center text-sm transition-colors"
+                          className="text-muted-foreground hover:text-foreground inline-flex min-h-8 items-center text-base transition-colors"
                         >
                           {link.label}
                         </a>
@@ -96,7 +94,7 @@ export function SiteFooter({
                         <Link
                           href={link.href}
                           target={link.external ? '_blank' : undefined}
-                          className="text-muted-foreground hover:text-foreground inline-flex min-h-8 items-center text-sm transition-colors"
+                          className="text-muted-foreground hover:text-foreground inline-flex min-h-8 items-center text-base transition-colors"
                         >
                           {link.label}
                         </Link>
@@ -132,10 +130,6 @@ export function SiteFooter({
             <div />
           )}
           <LocaleSelector variant="pill" className="border-border" />
-        </div>
-
-        <div aria-hidden="true" className="@container mt-10 overflow-hidden">
-          <Wordmark className="block text-[12.2cqi]" />
         </div>
 
         {/* Bottom bar */}

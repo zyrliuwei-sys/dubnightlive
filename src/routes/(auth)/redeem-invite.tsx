@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { signOut, useSession } from '@/core/auth/client';
 import { useRouter } from '@/core/i18n/navigation';
+import { privateHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
 import { localizeHref } from '@/paraglide/runtime.js';
 import { Button } from '@/components/ui/button';
@@ -95,14 +96,14 @@ function RedeemInvitePage() {
 
   if (isPending || checking) {
     return (
-      <div className="bg-background flex min-h-svh items-center justify-center">
+      <div className="script bg-background flex min-h-svh items-center justify-center">
         <div className="border-primary size-6 animate-spin rounded-full border-2 border-t-transparent" />
       </div>
     );
   }
 
   return (
-    <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+    <div className="script bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
         <span className="self-center">
           <Wordmark className="text-3xl" />
@@ -110,7 +111,7 @@ function RedeemInvitePage() {
         <Card>
           <CardHeader className="text-center">
             <CardTitle className="text-xl">
-              {m['common.sign.redeem_title']()}
+              <h1>{m['common.sign.redeem_title']()}</h1>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -160,5 +161,6 @@ function RedeemInvitePage() {
 }
 
 export const Route = createFileRoute('/(auth)/redeem-invite')({
+  head: () => privateHead(m['common.sign.redeem_title']()),
   component: RedeemInvitePage,
 });

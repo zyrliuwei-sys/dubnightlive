@@ -10,12 +10,12 @@ import { ExamplePlayer } from '@/blocks/dubbing/example-player';
 import { COMPARE_FAQ, FAQ } from '@/blocks/faq';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
+import { BIG, PageShell, TITLE } from '@/components/page-shell';
 import { buttonVariants } from '@/components/ui/button';
 
 const OFFICIAL_DEMO = 'https://dubnightlive.com/demo/';
 const OFFICIAL_STEAM =
   'https://store.steampowered.com/app/5099290/Dub_Night_Live/';
-const BIG = 'h-12 rounded-xl px-5 text-base font-semibold';
 
 function ComparePage() {
   const rows = [
@@ -46,15 +46,15 @@ function ComparePage() {
     ],
   ];
   return (
-    <div className="bg-background text-foreground flex min-h-dvh flex-col">
+    <PageShell>
       <Header />
       <main>
-        <section className="px-4 pt-8 sm:px-6 sm:pt-14 lg:px-10">
-          <div className="mx-auto max-w-[84rem]">
-            <h1 className="font-display text-4xl leading-[1.02] font-extrabold tracking-[-0.02em] text-balance sm:text-6xl lg:text-8xl">
+        <section className="pt-10 pb-16 sm:pt-14 sm:pb-24">
+          <div className="page-x">
+            <h1 className="font-display max-w-[76rem] text-4xl leading-none text-balance sm:text-6xl lg:text-7xl">
               {m['dub.compare.headline']()}
             </h1>
-            <p className="mt-7 max-w-[40rem] text-xl font-medium">
+            <p className="mt-7 max-w-[42rem] text-xl font-bold">
               {m['dub.compare.disclaimer']()}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -82,23 +82,21 @@ function ComparePage() {
                 </a>
               ))}
             </div>
-            <p className="text-muted-foreground mt-6 max-w-prose text-lg">
+            <p className="mt-6 max-w-prose text-lg">
               {m['dub.compare.invited']()}
             </p>
           </div>
         </section>
-        <section className="px-4 py-20 sm:px-6 sm:py-28 lg:px-10">
-          <div className="mx-auto max-w-[84rem]">
-            <h2 className="font-display text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">
-              {m['dub.compare.table_title']()}
-            </h2>
+        <section className="page-x border-foreground border-t-2 py-20 sm:py-28">
+          <div>
+            <h2 className={TITLE}>{m['dub.compare.table_title']()}</h2>
             <table className="mt-8 w-full table-fixed text-left text-sm sm:text-lg">
               <thead>
                 <tr>
                   <td className="w-[26%]" />
                   <th
                     scope="col"
-                    className="bg-secondary rounded-t-xl px-3 py-4 sm:px-5"
+                    className="text-ink bg-[var(--mark)] px-3 py-4 sm:px-5"
                   >
                     {m['dub.compare.col_ours']()}
                   </th>
@@ -109,14 +107,14 @@ function ComparePage() {
               </thead>
               <tbody>
                 {rows.map(([name, ours, official]) => (
-                  <tr key={name} className="align-top">
+                  <tr key={name} className="border-t align-top">
                     <th
                       scope="row"
                       className="text-muted-foreground py-4 pr-3 font-normal"
                     >
                       {name}
                     </th>
-                    <td className="bg-secondary px-3 py-4 font-medium sm:px-5">
+                    <td className="text-ink bg-[var(--mark)] px-3 py-4 font-bold sm:px-5">
                       {ours}
                     </td>
                     <td className="px-3 py-4 sm:px-5">{official}</td>
@@ -129,9 +127,9 @@ function ComparePage() {
             </p>
           </div>
         </section>
-        <section className="px-4 sm:px-6 lg:px-10">
-          <div className="mx-auto max-w-[84rem]">
-            <h2 className="font-display mb-8 text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">
+        <section className="border-foreground border-t-2 py-20 sm:py-28">
+          <div className="page-x">
+            <h2 className="font-display mb-8 text-3xl leading-none text-balance sm:text-5xl">
               {m['dub.compare.try_title']()}
             </h2>
             <div className="max-w-5xl">
@@ -139,11 +137,9 @@ function ComparePage() {
             </div>
           </div>
         </section>
-        <section className="px-4 pt-20 sm:px-6 sm:pt-28 lg:px-10">
-          <div className="mx-auto max-w-[84rem]">
-            <h2 className="font-display text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">
-              {m['dub.compare.pick_title']()}
-            </h2>
+        <section className="page-x border-foreground border-t-2 py-20 sm:py-28">
+          <div>
+            <h2 className={TITLE}>{m['dub.compare.pick_title']()}</h2>
             <div className="mt-8 grid gap-x-16 gap-y-8 lg:grid-cols-2">
               {(
                 [
@@ -157,10 +153,8 @@ function ComparePage() {
                   ],
                 ] as const
               ).map(([title, body]) => (
-                <div key={title}>
-                  <h3 className="font-display text-xl font-bold font-stretch-125% sm:text-2xl">
-                    {title}
-                  </h3>
+                <div key={title} className="border-t-2 pt-5">
+                  <h3 className="font-display text-xl sm:text-2xl">{title}</h3>
                   <p className="text-muted-foreground mt-3 max-w-[38rem] text-lg leading-relaxed">
                     {body}
                   </p>
@@ -172,7 +166,7 @@ function ComparePage() {
         <FAQ keys={COMPARE_FAQ} />
       </main>
       <Footer />
-    </div>
+    </PageShell>
   );
 }
 

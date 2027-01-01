@@ -1,10 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { Clip } from '@/features/dubbing/clips';
 
-const PX_PER_MS = 0.13;
+const PX_PER_MS = 0.16;
 const HEIGHT = 56;
-/** Rough width of one letter at normal width, to pick the font's width. */
-const LETTER_PX = 12.5;
 
 /**
  * The scrolling strip dubbing studios project under the picture: each line is
@@ -39,7 +37,6 @@ export function CueBand({ clip, getMs }: { clip: Clip; getMs: () => number }) {
       <div ref={strip} className="absolute inset-y-0 left-[18%]">
         {clip.cues.map((cue) => {
           const width = (cue.outMs - cue.inMs) * PX_PER_MS;
-          const stretch = (width - 20) / (cue.text.length * LETTER_PX);
           return (
             <svg
               key={cue.inMs}
@@ -52,7 +49,6 @@ export function CueBand({ clip, getMs }: { clip: Clip; getMs: () => number }) {
                 y={8}
                 width={width}
                 height={HEIGHT - 16}
-                rx={4}
                 fill={cue.role === 'A' ? 'var(--role-a)' : 'var(--role-b)'}
               />
               <text
@@ -62,12 +58,8 @@ export function CueBand({ clip, getMs }: { clip: Clip; getMs: () => number }) {
                 textLength={width - 20}
                 lengthAdjust="spacingAndGlyphs"
                 fill="var(--role-ink)"
-                fontSize={20}
+                fontSize={21}
                 fontWeight={700}
-                className="font-display"
-                style={{
-                  fontStretch: `${Math.round(Math.min(1.5, Math.max(0.5, stretch)) * 100)}%`,
-                }}
               >
                 {cue.text}
               </text>
@@ -75,7 +67,7 @@ export function CueBand({ clip, getMs }: { clip: Clip; getMs: () => number }) {
           );
         })}
       </div>
-      <div className="absolute inset-y-0 left-[18%] w-[3px] -translate-x-1/2 bg-[var(--band-bar)]" />
+      <div className="absolute inset-y-0 left-[18%] w-1 -translate-x-1/2 bg-[var(--band-bar)]" />
     </div>
   );
 }

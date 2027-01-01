@@ -6,6 +6,7 @@ import { Loader2, Mic, Pause, Play, RotateCcw } from 'lucide-react';
 import { Link } from '@/core/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
+import { BIG } from '@/components/page-shell';
 import { buttonVariants } from '@/components/ui/button';
 
 import { CueBand } from './cue-band';
@@ -34,10 +35,7 @@ export function ExamplePlayer({ clip }: { clip: Clip }) {
   };
 
   return (
-    <div
-      className="overflow-hidden rounded-xl"
-      style={{ background: 'var(--band)' }}
-    >
+    <div className="border-foreground border-3 bg-[var(--band)]">
       <div className="relative aspect-video">
         <video
           ref={video}
@@ -52,10 +50,14 @@ export function ExamplePlayer({ clip }: { clip: Clip }) {
           onEnded={() => setState('ended')}
         />
         {state === 'ended' ? (
-          <div className="absolute inset-0 flex flex-wrap content-center items-center justify-center gap-3 bg-black/65">
+          <div className="paper absolute inset-0 flex flex-wrap content-center items-center justify-center gap-3 bg-black/65">
             <Link
               href={`/play/${clip.id}`}
-              className={cn(buttonVariants(), 'h-12 rounded-xl px-5 text-base')}
+              className={cn(
+                buttonVariants(),
+                BIG,
+                'text-ink border-white bg-white hover:bg-white/85'
+              )}
             >
               <Mic />
               {m['dub.example.record_yours']()}
@@ -63,10 +65,7 @@ export function ExamplePlayer({ clip }: { clip: Clip }) {
             <button
               type="button"
               onClick={toggle}
-              className={cn(
-                buttonVariants({ variant: 'secondary' }),
-                'h-12 rounded-xl px-5 text-base'
-              )}
+              className={cn(buttonVariants({ variant: 'outline' }), BIG)}
             >
               <RotateCcw />
               {m['dub.example.replay']()}
@@ -82,7 +81,7 @@ export function ExamplePlayer({ clip }: { clip: Clip }) {
                 'opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100'
             )}
           >
-            <span className="bg-primary text-primary-foreground inline-flex h-12 items-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-transform group-active:scale-95">
+            <span className="inline-flex h-14 items-center gap-2 bg-white px-7 text-lg font-bold text-[var(--ink)] transition-transform group-active:scale-95">
               {pending ? (
                 <Loader2 className="size-5 animate-spin" />
               ) : state === 'playing' ? (

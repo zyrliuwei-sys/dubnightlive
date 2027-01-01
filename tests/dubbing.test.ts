@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { clipAsset, CLIPS, nextClip } from '../src/features/dubbing/clips';
 import { encodeWav } from '../src/features/dubbing/mixer';
+import { rewrite } from '../src/features/dubbing/rewrites';
 import {
   alignTake,
   clampSync,
@@ -133,4 +134,17 @@ test('"Play Another" cycles through the library', () => {
   let clip = CLIPS[0];
   for (let i = 0; i < CLIPS.length; i++) clip = nextClip(clip.id);
   assert.equal(clip, CLIPS[0]);
+});
+
+test('a rewritten line keeps its role and timing, and the clip is untouched', () => {
+  const [clip] = CLIPS;
+  const script = rewrite(clip, ['', '  They were extra large. ', '   ']);
+  assert.deepEqual(script.cues[0], clip.cues[0]);
+  assert.deepEqual(script.cues[1], {
+    ...clip.cues[1],
+    text: 'They were extra large.',
+    rewritten: true,
+  });
+  assert.equal(script.cues[2].text, clip.cues[2].text);
+  assert.equal(clip.cues[1].rewritten, undefined);
 });

@@ -22,6 +22,7 @@ import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
 import { MarkdownContent } from '@/components/markdown-content';
 import { mdxComponents } from '@/components/mdx-components';
+import { PageShell } from '@/components/page-shell';
 import { PaymentProviderModal } from '@/components/payment-provider-modal';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -209,9 +210,9 @@ function BlogPostPage() {
     post.source === 'local' ? loadLocalPost(post.slug, locale)?.default : null;
 
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
+    <PageShell>
       <Header />
-      <main className="flex-1 px-6 py-12 md:px-8 md:py-16">
+      <main className="page-x flex-1 py-12 md:py-16">
         {post.preview && (
           <PreviewBanner
             info={post.previewInfo}
@@ -234,7 +235,7 @@ function BlogPostPage() {
                 {m['blog.sponsored']()}
               </span>
             )}
-            <h1 className="text-foreground text-3xl font-semibold tracking-tight md:text-4xl">
+            <h1 className="font-display text-3xl leading-[1.08] md:text-5xl">
               {post.title}
             </h1>
             <div className="text-muted-foreground mt-4 flex items-center gap-4 text-sm">
@@ -267,7 +268,7 @@ function BlogPostPage() {
             <img
               src={post.image}
               alt={post.title}
-              className="border-border mb-8 w-full rounded-2xl border object-cover"
+              className="border-foreground mb-8 w-full border-3 object-cover"
             />
           )}
 
@@ -293,6 +294,6 @@ function BlogPostPage() {
         </article>
       </main>
       <Footer />
-    </div>
+    </PageShell>
   );
 }

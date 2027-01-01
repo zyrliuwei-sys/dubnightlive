@@ -14,7 +14,7 @@ export function RoleBadge({
     <span
       aria-hidden="true"
       className={cn(
-        'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-sm font-bold text-[var(--role-ink)]',
+        'inline-flex size-7 shrink-0 items-center justify-center border-2 border-[var(--ink)] text-base font-bold text-[var(--role-ink)]',
         role === 'A' ? 'bg-[var(--role-a)]' : 'bg-[var(--role-b)]',
         className
       )}

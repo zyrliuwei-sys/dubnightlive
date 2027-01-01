@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { resetPassword } from '@/core/auth/client';
 import { Link, useRouter } from '@/core/i18n/navigation';
+import { privateHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
 import { TextField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
@@ -70,7 +71,7 @@ function ResetPasswordPage() {
   });
 
   return (
-    <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+    <div className="script bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
         <Link href="/" className="self-center">
           <Wordmark className="text-3xl" />
@@ -78,7 +79,7 @@ function ResetPasswordPage() {
         <Card>
           <CardHeader className="text-center">
             <CardTitle className="text-xl">
-              {m['common.sign.reset_password_title']()}
+              <h1>{m['common.sign.reset_password_title']()}</h1>
             </CardTitle>
             {!success && tokenChecked && token && (
               <CardDescription>
@@ -184,5 +185,6 @@ function ResetPasswordPage() {
 }
 
 export const Route = createFileRoute('/(auth)/reset-password')({
+  head: () => privateHead(m['common.sign.reset_password_title']()),
   component: ResetPasswordPage,
 });

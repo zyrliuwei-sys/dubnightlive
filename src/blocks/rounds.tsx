@@ -1,43 +1,31 @@
 import { tDynamic } from '@/core/i18n/dynamic';
 import { m } from '@/paraglide/messages.js';
+import { TITLE } from '@/components/page-shell';
 
-const ROUNDS = [
-  { id: 'warm', stretch: '70%' },
-  { id: 'swap', stretch: '95%' },
-  { id: 'rewrite', stretch: '120%' },
-  { id: 'final', stretch: '150%' },
-] as const;
+const ROUNDS = ['warm', 'swap', 'rewrite', 'final'] as const;
 
-/** A plan for the evening. The names get wider as the night goes on. */
+/** A plan for the evening, in order. */
 export function Rounds() {
   return (
-    <section className="px-4 pb-20 sm:px-6 sm:pb-28 lg:px-10">
-      <div className="mx-auto max-w-[84rem]">
-        <h2 className="font-display text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">
-          {m['dub.rounds.title']()}
-        </h2>
-        <p className="text-muted-foreground mt-4 max-w-[40rem] text-lg leading-relaxed">
+    <section className="page-x border-foreground border-t-2 py-20 sm:py-28">
+      <div className="grid gap-x-[5vw] gap-y-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+        <h2 className={TITLE}>{m['dub.rounds.title']()}</h2>
+        <p className="max-w-[42rem] text-lg leading-relaxed">
           {m['dub.rounds.intro']()}
         </p>
-        <ol className="mt-10 space-y-9 sm:mt-14 sm:space-y-12">
-          {ROUNDS.map((round) => (
-            <li
-              key={round.id}
-              className="grid gap-2 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-baseline lg:gap-12"
-            >
-              <h3
-                className="font-display text-3xl leading-none font-extrabold sm:text-5xl"
-                style={{ fontStretch: round.stretch }}
-              >
-                {tDynamic(`dub.rounds.${round.id}.title`)}
-              </h3>
-              <p className="text-muted-foreground max-w-[36rem] text-lg leading-relaxed">
-                {tDynamic(`dub.rounds.${round.id}.body`)}
-              </p>
-            </li>
-          ))}
-        </ol>
       </div>
+      <ol className="mt-12 grid gap-x-[5vw] gap-y-12 sm:mt-16 sm:grid-cols-2">
+        {ROUNDS.map((round) => (
+          <li key={round}>
+            <h3 className="font-display text-3xl leading-none sm:text-4xl">
+              {tDynamic(`dub.rounds.${round}.title`)}
+            </h3>
+            <p className="mt-4 max-w-[38rem] text-lg leading-relaxed">
+              {tDynamic(`dub.rounds.${round}.body`)}
+            </p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

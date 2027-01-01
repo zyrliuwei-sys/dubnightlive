@@ -7,79 +7,60 @@
     width: 1200px;
     height: 630px;
     overflow: hidden;
-    position: relative;
+    padding: 34px 48px;
   }
-  .t {
-    position: absolute;
-    left: 56px;
-    top: 48px;
-    font-size: 92px;
+  h1 {
+    font-size: 145px;
     white-space: nowrap;
+    margin-top: 14px;
   }
-  .p {
-    position: absolute;
-    right: 0;
-    bottom: 84px;
-    width: 640px;
-    height: 330px;
-    background: url(../../public/clips/missing-pizza/v1/poster.webp)
-      center/cover;
-    border-radius: 8px 0 0 0;
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 470px;
+    gap: 40px;
+    margin-top: 22px;
   }
-  .s {
-    position: absolute;
-    left: 56px;
-    top: 340px;
-    width: 440px;
-    font-size: 30px;
-    line-height: 1.35;
-    color: var(--haze);
+  .talk {
+    text-align: center;
   }
-  .f {
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 84px;
-    background: var(--film);
-  }
-  .f i {
-    position: absolute;
-    left: 216px;
-    top: 0;
-    bottom: 0;
-    width: 5px;
-    background: var(--screen);
-  }
-  .c {
-    position: absolute;
-    top: 14px;
-    height: 56px;
-    border-radius: 4px;
-    color: var(--ink);
-    padding: 0 16px;
-    font: 700 30px/56px Anybody;
-    font-stretch: 120%;
-    white-space: nowrap;
+  img {
+    width: 470px;
+    border: 4px solid var(--ink);
+    display: block;
   }
 </style>
-<h1 class="t d">
-  <span style="font-stretch: 75%">Your own</span>
-  <span style="font-stretch: 128%">dub night,</span><br /><span
-    style="font-stretch: 115%"
-    >live</span
-  >
-  <span style="font-stretch: 75%">in your</span>
-  <span style="font-stretch: 122%">browser</span>
-</h1>
-<p class="s">
-  Two roles, one microphone and a very short cartoon. Free to play.
-</p>
-<div class="p"></div>
-<div class="f">
-  <div class="c" style="left: 236px; background: var(--a)">
-    Where is the pizza?
+<p style="font-size: 25px">INT. YOUR BROWSER. NIGHT.</p>
+<h1 class="d">Dub Night Live</h1>
+<svg class="line" viewBox="0 0 1200 40" preserveAspectRatio="none">
+  <path
+    d="M6 22C220 8 420 30 640 16S1010 10 1190 20M300 33C520 24 820 36 1100 27"
+    fill="none"
+    stroke="#d3121d"
+    stroke-width="5"
+    stroke-linecap="round"
+  />
+</svg>
+<div class="two">
+  <div class="talk">
+    <p style="font-size: 25px">DETECTIVE</p>
+    <p style="font-size: 44px; letter-spacing: -0.06em; margin-top: 8px">
+      <span class="old">Where is the pizza?</span>
+    </p>
+    <p class="pen" style="font-size: 98px; margin-top: 16px">
+      Who ate my feelings?
+    </p>
   </div>
-  <div class="c" style="left: 730px; background: var(--b)">
-    I have a theory.
-  </div>
-  <i></i>
+  <img src="../../public/clips/missing-pizza/v1/poster.webp" />
 </div>
+<p
+  style="
+    position: absolute;
+    left: 48px;
+    bottom: 34px;
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  "
+>
+  One mic, two roles. Free.
+</p>

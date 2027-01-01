@@ -9,7 +9,8 @@ export const PUBLIC_PAGES: {
   {
     path: '',
     title: 'Home',
-    description: 'Free browser dubbing game with an example you can watch',
+    description:
+      'Dub Night Live in the browser: a free dubbing game for one or two voices',
   },
   ...CLIPS.map((clip) => ({
     path: `/play/${clip.id}`,
@@ -35,6 +36,6 @@ export const PUBLIC_PAGES: {
   {
     path: '/terms-of-service',
     title: 'Terms of Service',
-    description: 'Rules for using the site and the clips',
+    description: 'Rules for using the site and the scenes',
   },
 ];

@@ -28,7 +28,9 @@ import {
 } from '@/config/appearance';
 import { parseCookieConsent } from '@/lib/cookie-consent';
 import { getQueryClient } from '@/lib/query-client';
-import { getLocale, locales, localizeUrl } from '@/paraglide/runtime.js';
+import { cn } from '@/lib/utils';
+import { m } from '@/paraglide/messages.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useCookieConsent } from '@/hooks/use-cookie-consent';
 import { CookieConsent } from '@/blocks/cookie-consent';
@@ -38,11 +40,17 @@ import { OperationsTracker } from '@/components/analytics/operations-tracker';
 import { Plausible } from '@/components/analytics/plausible';
 import { CustomerService } from '@/components/customer-service';
 import { GoogleOneTap } from '@/components/google-one-tap';
+import { BIG, PageShell } from '@/components/page-shell';
+import { PenNote } from '@/components/pen';
 import { SandboxPreviewBridge } from '@/components/sandbox-preview-bridge';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
 
-import '@fontsource-variable/anybody/wdth.css';
-import '@fontsource-variable/figtree';
+import '@fontsource/courier-prime/latin-400.css';
+import '@fontsource/courier-prime/latin-700.css';
+import '@fontsource/courier-prime/latin-ext-400.css';
+import '@fontsource/courier-prime/latin-ext-700.css';
+import '@fontsource/reenie-beanie/latin-400.css';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/nunito';
 import '@fontsource-variable/source-serif-4';
@@ -126,15 +134,6 @@ const getAnalyticsConfigs = createServerFn().handler(async () => {
 export const Route = createRootRoute({
   loader: () => getAnalyticsConfigs(),
   head: () => {
-    // head() runs on the SSR server AND again on the client during hydration.
-    // On the client, app_url falls back to the localhost dev default when
-    // VITE_APP_URL wasn't inlined into the client bundle at build — which would
-    // emit a second, localhost set of hreflang links. Prefer the live origin
-    // on the client so it always matches; the server uses the configured URL.
-    const appUrl =
-      (typeof window !== 'undefined' && window.location?.origin) ||
-      envConfigs.app_url ||
-      '';
     return {
       meta: [
         { charSet: 'utf-8' },
@@ -145,11 +144,6 @@ export const Route = createRootRoute({
       links: [
         { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-        ...locales.map((loc) => ({
-          rel: 'alternate',
-          hrefLang: loc,
-          href: localizeUrl(`${appUrl}/`, { locale: loc }).href,
-        })),
       ],
     };
   },
@@ -237,37 +231,55 @@ function RootDocument({ children }: { children: ReactNode }) {
   );
 }
 
+/** A lone page for the 404 and crash screens, with a note in the margin. */
+function LostPage({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children: ReactNode;
+}) {
+  return (
+    <PageShell>
+      <main className="page-x flex flex-1 flex-col overflow-hidden">
+        <p className="pt-16 text-lg">{m['dub.slug.lost']()}</p>
+        <h1 className="font-display mt-4 text-[32vw] leading-[0.85] sm:text-[22vw]">
+          {title}
+        </h1>
+        <p className="mt-5 text-xl font-bold sm:text-2xl">{text}</p>
+        <div className="mt-7">{children}</div>
+        <PenNote className="mt-16 sm:text-7xl">{m['dub.pen.lost']()}</PenNote>
+      </main>
+    </PageShell>
+  );
+}
+
 function NotFound() {
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col items-center justify-center gap-4">
-      <h1 className="text-6xl font-bold">404</h1>
-      <p className="text-muted-foreground">Page not found</p>
-      <a href="/" className="text-sm underline underline-offset-4">
-        Back to home
+    <LostPage title="404" text={m['common.not_found.message']()}>
+      <a href="/" className={cn(buttonVariants(), BIG)}>
+        {m['common.not_found.back_home']()}
       </a>
-    </div>
+    </LostPage>
   );
 }
 
 function RootError({ error, reset }: ErrorComponentProps) {
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col items-center justify-center gap-4">
-      <h1 className="text-4xl font-bold">Oops</h1>
-      <p className="text-muted-foreground">
-        Something went wrong. Please try again.
-      </p>
+    <LostPage
+      title={m['common.error.title']()}
+      text={m['common.error.message']()}
+    >
+      <Button className={BIG} onClick={reset}>
+        {m['common.error.retry']()}
+      </Button>
       {import.meta.env.DEV && error instanceof Error && (
-        <pre className="bg-muted mt-2 max-w-lg overflow-auto rounded p-4 text-xs">
+        <pre className="mt-5 max-w-lg overflow-auto border-2 p-4 text-xs">
           {error.message}
         </pre>
       )}
-      <button
-        type="button"
-        onClick={reset}
-        className="text-sm underline underline-offset-4"
-      >
-        Try again
-      </button>
-    </div>
+    </LostPage>
   );
 }

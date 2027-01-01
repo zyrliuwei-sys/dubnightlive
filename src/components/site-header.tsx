@@ -5,7 +5,6 @@ import { ArrowRight, Menu, X } from 'lucide-react';
 
 import { useSession } from '@/core/auth/client';
 import { Link } from '@/core/i18n/navigation';
-import { envConfigs } from '@/config';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
 import { LocaleSelector } from '@/components/locale-selector';
@@ -27,21 +26,22 @@ const isExternalHref = (href: string) => /^https?:\/\//.test(href);
 export function SiteHeader({
   navLinks,
   guestAction = true,
+  className,
 }: {
   navLinks?: NavLink[];
   /** Show the "get started" button to signed-out visitors. */
   guestAction?: boolean;
+  className?: string;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: session } = useSession();
   const user = session?.user;
 
   return (
-    <header className="bg-background/90 sticky top-0 z-50 w-full backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-[89rem] items-center justify-between px-4 sm:px-6 lg:px-10">
+    <header className={cn('bg-background sticky top-0 z-50 w-full', className)}>
+      <div className="page-x flex h-16 items-center justify-between">
         {/* Brand */}
-        <Link href="/" className="flex min-h-11 items-center gap-2.5">
-          <img src={envConfigs.app_logo} alt="" width={32} height={32} />
+        <Link href="/" className="flex min-h-11 items-center">
           <Wordmark className="text-xl" />
         </Link>
 
@@ -54,7 +54,7 @@ export function SiteHeader({
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex min-h-11 items-center text-lg underline-offset-4 hover:underline"
               >
                 {link.label}
               </a>
@@ -63,7 +63,7 @@ export function SiteHeader({
                 key={link.href}
                 href={link.href}
                 target={link.external ? '_blank' : undefined}
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex min-h-11 items-center text-lg underline-offset-4 hover:underline"
               >
                 {link.label}
               </Link>
@@ -102,7 +102,7 @@ export function SiteHeader({
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="border-border border-t px-4 pt-2 pb-4 md:hidden">
+        <div className="page-x border-y-2 pt-2 pb-4 md:hidden">
           <nav className="flex flex-col gap-2">
             {navLinks?.map((link) =>
               isExternalHref(link.href) ? (
@@ -111,7 +111,7 @@ export function SiteHeader({
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md px-3 py-3 text-base transition-colors"
+                  className="hover:bg-accent py-3 text-lg font-semibold"
                   onClick={() => setMobileOpen(false)}
                 >
                   {link.label}
@@ -121,7 +121,7 @@ export function SiteHeader({
                   key={link.href}
                   href={link.href}
                   target={link.external ? '_blank' : undefined}
-                  className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md px-3 py-3 text-base transition-colors"
+                  className="hover:bg-accent py-3 text-lg font-semibold"
                   onClick={() => setMobileOpen(false)}
                 >
                   {link.label}

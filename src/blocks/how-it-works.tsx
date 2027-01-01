@@ -1,41 +1,43 @@
+import { DEFAULT_CLIP } from '@/features/dubbing/clips';
+
 import { tDynamic } from '@/core/i18n/dynamic';
-import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
+import { ExamplePlayer } from '@/blocks/dubbing/example-player';
+import { TITLE } from '@/components/page-shell';
+import { PenNote } from '@/components/pen';
 
-/** Three moves laid out like cues on a strip: each starts after the last. */
-const STEPS = [
-  { id: 'pick', bar: 'bg-[var(--role-a)]', at: '' },
-  { id: 'record', bar: 'bg-[var(--role-b)]', at: 'lg:ml-[24%]' },
-  { id: 'watch', bar: 'bg-[var(--role-a)]', at: 'lg:ml-[48%]' },
-] as const;
+const STEPS = ['pick', 'record', 'watch'] as const;
 
+/** The steps, each with a note from someone who has done it before. */
 export function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="bg-card scroll-mt-16 px-4 py-20 sm:px-6 sm:py-28 lg:px-10"
+      className="dark page-x bg-ink text-foreground scroll-mt-16 py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-[84rem]">
-        <h2 className="font-display max-w-4xl text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">
-          {m['dub.how.title']()}
-        </h2>
-        <ol className="mt-10 space-y-8 sm:mt-14 lg:space-y-6">
-          {STEPS.map((step) => (
-            <li key={step.id} className={cn('lg:w-[52%]', step.at)}>
-              <h3
-                className={cn(
-                  'font-display rounded-md px-4 py-3 text-xl leading-tight font-bold text-[var(--role-ink)] font-stretch-125% sm:text-2xl',
-                  step.bar
-                )}
-              >
-                {tDynamic(`dub.how.${step.id}.title`)}
+      <h2 className={TITLE}>{m['dub.how.title']()}</h2>
+      <ol className="mt-10 sm:mt-14">
+        {STEPS.map((step) => (
+          <li
+            key={step}
+            className="border-foreground grid items-center gap-x-[5vw] gap-y-5 border-t-2 py-8 lg:grid-cols-[1.4fr_1fr]"
+          >
+            <div>
+              <h3 className="font-display text-2xl sm:text-3xl">
+                {tDynamic(`dub.how.${step}.title`)}
               </h3>
-              <p className="text-muted-foreground mt-3 max-w-[38rem] px-4 text-lg leading-relaxed">
-                {tDynamic(`dub.how.${step.id}.body`)}
+              <p className="mt-2 max-w-[40rem] text-lg leading-relaxed">
+                {tDynamic(`dub.how.${step}.body`)}
               </p>
-            </li>
-          ))}
-        </ol>
+            </div>
+            <PenNote className="sm:text-6xl">
+              {tDynamic(`dub.pen.${step}`)}
+            </PenNote>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-8 max-w-[64rem] lg:mx-auto">
+        <ExamplePlayer clip={DEFAULT_CLIP} />
       </div>
     </section>
   );

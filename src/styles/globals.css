@@ -1,12 +1,17 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
+/* Highlighted lines (.paper) keep the light controls in both modes. */
+@custom-variant dark (&:is(.dark *):not(.paper, .paper *));
 
 /* Font families: self-hosted via @fontsource imports in src/routes/__root.tsx. */
 :root {
-  --font-sans: 'Figtree Variable', 'Figtree', sans-serif;
-  --font-serif-display: 'Anybody Variable', sans-serif;
+  --font-sans: 'Inter Variable', sans-serif;
+  --font-serif-display: 'Courier Prime', 'Courier New', monospace;
+}
+/* Public pages are typed. :has() carries it to dialogs, which sit outside. */
+:root:has(.script) {
+  --font-sans: 'Courier Prime', 'Courier New', monospace;
 }
 
 @theme inline {
@@ -34,6 +39,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-ink: var(--ink);
+  --color-pen: var(--pen);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -49,90 +56,93 @@
   --font-sans:
     var(--font-sans), -apple-system, 'system-ui', 'Segoe UI', Helvetica, Arial,
     sans-serif;
-  --font-display: 'Anybody Variable', ui-sans-serif, sans-serif;
+  --font-display: 'Courier Prime', 'Courier New', monospace;
+  --font-pen: 'Reenie Beanie', 'Segoe Print', cursive;
   /* `font-serif` is the template's display slot (dashboard, blog, legal). */
-  --font-serif: var(--font-serif-display), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-serif-display);
 }
 
 @layer base {
-  /* Brand palette, see docs/brand.md. Surfaces are one night blue and controls
-     are screen white; the only other colors belong to the two voices. */
+  /* Brand palette, see docs/brand.md. A script on white paper: black type, a
+     red pen, and one yellow highlighter for the second role. */
   :root {
-    --background: oklch(0.965 0.014 258);
-    --foreground: oklch(0.25 0.105 266);
-    --card: oklch(0.99 0.005 258);
-    --card-foreground: oklch(0.25 0.105 266);
-    --popover: oklch(0.99 0.005 258);
-    --popover-foreground: oklch(0.25 0.105 266);
-    --primary: oklch(0.33 0.145 266);
-    --primary-foreground: oklch(0.985 0.008 258);
-    --secondary: oklch(0.92 0.028 260);
-    --secondary-foreground: oklch(0.25 0.105 266);
-    --muted: oklch(0.92 0.028 260);
-    --muted-foreground: oklch(0.45 0.07 264);
-    --accent: oklch(0.9 0.038 260);
-    --accent-foreground: oklch(0.25 0.105 266);
-    --destructive: oklch(0.53 0.2 27);
-    --destructive-foreground: oklch(0.53 0.2 27);
-    --border: oklch(0.85 0.036 260);
-    --input: oklch(0.85 0.036 260);
-    --ring: oklch(0.5 0.15 264);
-    --chart-1: oklch(0.45 0.15 265);
-    --chart-2: oklch(0.8 0.14 78);
-    --chart-3: oklch(0.72 0.13 5);
-    --chart-4: oklch(0.65 0.1 200);
-    --chart-5: oklch(0.65 0.06 260);
-    --sidebar: oklch(0.945 0.02 259);
-    --sidebar-foreground: oklch(0.25 0.105 266);
-    --sidebar-primary: oklch(0.33 0.145 266);
-    --sidebar-primary-foreground: oklch(0.985 0.008 258);
-    --sidebar-accent: oklch(0.9 0.038 260);
-    --sidebar-accent-foreground: oklch(0.25 0.105 266);
-    --sidebar-border: oklch(0.85 0.036 260);
-    --sidebar-ring: oklch(0.5 0.15 264);
+    --background: #ffffff;
+    --foreground: #111111;
+    --card: #ffffff;
+    --card-foreground: #111111;
+    --popover: #ffffff;
+    --popover-foreground: #111111;
+    --primary: #111111;
+    --primary-foreground: #ffffff;
+    --secondary: #eeeeee;
+    --secondary-foreground: #111111;
+    --accent: #eeeeee;
+    --accent-foreground: #111111;
+    --muted: #eeeeee;
+    --muted-foreground: #4f4f4f;
+    --destructive: #b80f18;
+    --destructive-foreground: #b80f18;
+    --border: #cccccc;
+    --input: #8c8c8c;
+    --ring: #d3121d;
+    --chart-1: #111111;
+    --chart-2: #d3121d;
+    --chart-3: #7a7a7a;
+    --chart-4: #c9a400;
+    --chart-5: #3d5a80;
+    --sidebar: #f5f5f5;
+    --sidebar-foreground: #111111;
+    --sidebar-primary: #111111;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #eeeeee;
+    --sidebar-accent-foreground: #111111;
+    --sidebar-border: #cccccc;
+    --sidebar-ring: #d3121d;
+    --pen: #d3121d;
     --radius: 0.25rem;
-    /* Voices and the cue band. The same in light and dark: the band sits on
-       film, not on the page. Ink is readable on both voice colors. */
-    --role-a: oklch(0.84 0.145 80);
-    --role-b: oklch(0.83 0.095 2);
-    --role-ink: oklch(0.22 0.09 266);
-    --band: oklch(0.175 0.065 267);
-    --band-bar: oklch(0.985 0.008 258);
+    /* The same in light and dark. */
+    --ink: #111111;
+    --mark: #ffe45c;
+    --role-a: #ffffff;
+    --role-b: var(--mark);
+    --role-ink: var(--ink);
+    --band: #111111;
+    --band-bar: #ff5a62;
   }
-
   .dark {
-    --background: oklch(0.255 0.105 266);
-    --foreground: oklch(0.975 0.01 258);
-    --card: oklch(0.3 0.118 266);
-    --card-foreground: oklch(0.975 0.01 258);
-    --popover: oklch(0.3 0.118 266);
-    --popover-foreground: oklch(0.975 0.01 258);
-    --primary: oklch(0.975 0.01 258);
-    --primary-foreground: oklch(0.25 0.105 266);
-    --secondary: oklch(0.36 0.12 265);
-    --secondary-foreground: oklch(0.975 0.01 258);
-    --muted: oklch(0.36 0.12 265);
-    --muted-foreground: oklch(0.82 0.048 260);
-    --accent: oklch(0.39 0.125 265);
-    --accent-foreground: oklch(0.975 0.01 258);
-    --destructive: oklch(0.76 0.15 25);
-    --destructive-foreground: oklch(0.76 0.15 25);
-    --border: oklch(0.43 0.11 265);
-    --input: oklch(0.47 0.11 265);
-    --ring: oklch(0.84 0.07 260);
-    --chart-1: oklch(0.975 0.01 258);
-    --chart-2: oklch(0.84 0.145 80);
-    --chart-3: oklch(0.83 0.095 2);
-    --chart-4: oklch(0.75 0.1 200);
-    --chart-5: oklch(0.65 0.1 262);
-    --sidebar: oklch(0.215 0.085 267);
-    --sidebar-foreground: oklch(0.975 0.01 258);
-    --sidebar-primary: oklch(0.975 0.01 258);
-    --sidebar-primary-foreground: oklch(0.25 0.105 266);
-    --sidebar-accent: oklch(0.36 0.12 265);
-    --sidebar-accent-foreground: oklch(0.975 0.01 258);
-    --sidebar-border: oklch(0.43 0.11 265);
-    --sidebar-ring: oklch(0.84 0.07 260);
+    --background: #161616;
+    --foreground: #f5f5f5;
+    --card: #1f1f1f;
+    --card-foreground: #f5f5f5;
+    --popover: #1f1f1f;
+    --popover-foreground: #f5f5f5;
+    --primary: #f5f5f5;
+    --primary-foreground: #111111;
+    --secondary: #2e2e2e;
+    --secondary-foreground: #f5f5f5;
+    --accent: #333333;
+    --accent-foreground: #f5f5f5;
+    --muted: #2e2e2e;
+    --muted-foreground: #bdbdbd;
+    --destructive: #ff8a8f;
+    --destructive-foreground: #ff8a8f;
+    --border: #474747;
+    --input: #767676;
+    --ring: #ff5a62;
+    --chart-1: #f5f5f5;
+    --chart-2: #ff5a62;
+    --chart-3: #9a9a9a;
+    --chart-4: #ffe45c;
+    --chart-5: #9db7d5;
+    --sidebar: #101010;
+    --sidebar-foreground: #f5f5f5;
+    --sidebar-primary: #f5f5f5;
+    --sidebar-primary-foreground: #111111;
+    --sidebar-accent: #333333;
+    --sidebar-accent-foreground: #f5f5f5;
+    --sidebar-border: #474747;
+    --sidebar-ring: #ff5a62;
+    --pen: #ff5a62;
   }
 }
 
@@ -355,20 +365,68 @@
   }
 }
 
+@utility page-x {
+  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+}
+
 @layer utilities {
-  /* A headline that lights up word by word, the way a cue line is read. */
-  @keyframes spoken {
-    from {
-      opacity: 0.35;
-    }
+  /* Public pages: every rule and box is drawn in the color of the type. */
+  .script {
+    --border: var(--foreground);
+    --input: var(--foreground);
+    --radius: 0rem;
   }
-  .spoken > * > span {
-    animation: spoken 0.25s linear calc(0.35s + var(--i) * 0.19s) backwards;
+  .script [data-slot='card'] {
+    border: 2px solid var(--foreground);
+    border-radius: 0;
+    box-shadow: none;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .spoken > * > span {
-      animation: none;
-    }
+  .script [data-slot='input'] {
+    background: transparent !important;
+  }
+  /* A line under the highlighter: ink on a light color in both modes. */
+  .paper {
+    --background: #ffffff;
+    --foreground: var(--ink);
+    --primary: var(--ink);
+    --primary-foreground: #ffffff;
+    --muted: rgb(17 17 17 / 0.1);
+    --muted-foreground: #3d3d3d;
+    --accent: rgb(17 17 17 / 0.1);
+    --accent-foreground: var(--ink);
+    --border: var(--ink);
+    --input: var(--ink);
+    --pen: #c20f19;
+    --ring: #c20f19;
+    color: var(--ink);
+  }
+  .font-display,
+  .font-serif {
+    font-weight: 700;
+    letter-spacing: -0.06em;
+  }
+  .pen {
+    font-family: var(--font-pen);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 0.9;
+    color: var(--pen);
+  }
+  .struck {
+    position: relative;
+    display: inline-block;
+    text-decoration: none;
+  }
+  .struck::after {
+    content: '';
+    position: absolute;
+    left: -2%;
+    right: -3%;
+    top: 42%;
+    height: max(2px, 0.11em);
+    border-radius: 3px;
+    background: var(--pen);
+    transform: rotate(-1.6deg);
   }
   @keyframes badge-marquee {
     from {

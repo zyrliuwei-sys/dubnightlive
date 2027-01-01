@@ -23,12 +23,6 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
-      '@fontsource-variable/anybody':
-        specifier: ^6.0.2
-        version: 6.0.2
-      '@fontsource-variable/figtree':
-        specifier: ^6.0.1
-        version: 6.0.1
       '@fontsource-variable/inter':
         specifier: ^5.3.0
         version: 5.3.0
@@ -38,9 +32,15 @@ importers:
       '@fontsource-variable/source-serif-4':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/courier-prime':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/libre-baskerville':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/reenie-beanie':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@libsql/client':
         specifier: ^0.14.0
         version: 0.14.0
@@ -1118,12 +1118,6 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/anybody@6.0.2':
-    resolution: {integrity: sha512-U3IZnkA1LXKJSDf0ztdbavw5qaU8PRsdgvWJfaLbQRiBuPsroRdH0jNYHfi/2xeKM08d+D3TMdS+unRnDDLAsQ==}
-
-  '@fontsource-variable/figtree@6.0.1':
-    resolution: {integrity: sha512-F85BdAajd8zdEcFGm+98Po8N64bls9ME7SfFD+YJzi983zN0Kzps5r8oiQTqpq5hmOHMVIet4wKMUwpPVtzUiw==}
-
   '@fontsource-variable/inter@5.3.0':
     resolution: {integrity: sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==}
 
@@ -1133,8 +1127,14 @@ packages:
   '@fontsource-variable/source-serif-4@5.3.1':
     resolution: {integrity: sha512-4Rtay22SC4lMvw11r/+9kxANB6P3M0X8s1NudBC2v0J1KU2y3DcMoNcT3lBoZ/CqLirzf+StlO6UlJilyrvaUg==}
 
+  '@fontsource/courier-prime@6.0.1':
+    resolution: {integrity: sha512-n+G/WQyRt2M1fCw54B9Q0mk7NMBxf5Uz4a07Trfelj2gZ2lCC1LAdqyw3AusGQuly7IrrTlldeKaueHQfjmX5w==}
+
   '@fontsource/libre-baskerville@5.3.0':
     resolution: {integrity: sha512-IA6OLq36/JWMX70Fha15sri2qWsijFh7hgdDXCRZHjKUHtWarLQoiGilvm7iMqm7HiYFEv9acF3+IuRHO9kUiA==}
+
+  '@fontsource/reenie-beanie@6.0.0':
+    resolution: {integrity: sha512-eADRhjCEZ4UI1sTY8eozC1c05xuWy6uB0SnfsRlGemP2eLmYb3BAnXfMTkda284SIRiBMjKn/bxkBpqpQcF+dA==}
 
   '@ianvs/prettier-plugin-sort-imports@4.7.1':
     resolution: {integrity: sha512-jmTNYGlg95tlsoG3JLCcuC4BrFELJtLirLAkQW/71lXSyOhVt/Xj7xWbbGcuVbNq1gwWgSyMrPjJc9Z30hynVw==}
@@ -6133,17 +6133,17 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/anybody@6.0.2': {}
-
-  '@fontsource-variable/figtree@6.0.1': {}
-
   '@fontsource-variable/inter@5.3.0': {}
 
   '@fontsource-variable/nunito@5.3.0': {}
 
   '@fontsource-variable/source-serif-4@5.3.1': {}
 
+  '@fontsource/courier-prime@6.0.1': {}
+
   '@fontsource/libre-baskerville@5.3.0': {}
+
+  '@fontsource/reenie-beanie@6.0.0': {}
 
   '@ianvs/prettier-plugin-sort-imports@4.7.1(prettier@3.9.10)(supports-color@10.2.2)':
     dependencies:

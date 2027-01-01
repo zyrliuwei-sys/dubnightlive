@@ -3,191 +3,122 @@
 <style>
   body {
     width: 1600px;
-    padding: 72px;
-    font-size: 20px;
-    line-height: 1.5;
+    font-size: 24px;
+    line-height: 1.45;
+  }
+  section {
+    padding: 64px;
+    border-top: 3px solid var(--ink);
+  }
+  h1 {
+    font-size: 196px;
+    white-space: nowrap;
   }
   h2 {
-    font: 700 24px/1.1 Anybody;
-    font-stretch: 125%;
-    margin: 88px 0 26px;
-  }
-  p {
-    color: var(--haze);
-    max-width: 760px;
-  }
-  .hero img {
-    width: 100%;
-    display: block;
-  }
-  .row {
-    display: grid;
-    gap: 20px;
+    font-size: 60px;
+    margin-bottom: 36px;
   }
   .marks {
-    grid-template-columns: 1.5fr 1.5fr 1fr;
+    display: grid;
+    grid-template-columns: 1.3fr 1.3fr 1fr;
+    padding: 0;
   }
-  .marks > div {
-    height: 230px;
-    border-radius: 8px;
+  .marks div {
+    height: 250px;
     display: grid;
     place-items: center;
   }
   .sw {
-    grid-template-columns: 2.4fr 1.3fr 1.1fr 1.6fr 1.2fr 1.2fr;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
   }
-  .sw div {
-    height: 250px;
-    border-radius: 8px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    font-size: 16px;
-    line-height: 1.35;
+  .sw i {
+    display: block;
+    height: 150px;
+    border: 3px solid var(--ink);
+    margin-bottom: 12px;
   }
-  .sw b {
-    font-size: 20px;
-  }
-  .type {
-    grid-template-columns: 1.5fr 1fr;
-    gap: 64px;
-    align-items: end;
-  }
-  .w div {
-    font-size: 74px;
-    line-height: 1.12;
-  }
-  .band {
-    background: var(--film);
-    height: 112px;
-    position: relative;
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  .band i {
-    position: absolute;
-    left: 220px;
-    top: 0;
-    bottom: 0;
-    width: 6px;
-    background: var(--screen);
-  }
-  .band div {
-    position: absolute;
-    top: 20px;
-    height: 72px;
-    border-radius: 4px;
-    color: var(--ink);
-    padding: 0 20px;
-    font: 700 38px/72px Anybody;
-    white-space: nowrap;
+  .two {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 70px;
   }
   .btn {
     display: inline-block;
-    height: 56px;
-    border-radius: 8px;
-    padding: 0 28px;
-    font: 600 20px/56px Figtree;
+    padding: 14px 26px;
+    border: 3px solid var(--ink);
+    font-weight: 700;
     margin-right: 12px;
   }
-  .rules {
-    grid-template-columns: 1fr 1fr;
-    gap: 64px;
-  }
-  .rules p {
-    margin-bottom: 14px;
-    color: var(--screen);
-  }
 </style>
-<div class="hero"><img src="../../docs/brand/wordmark-light.svg" /></div>
-<h2>Logo</h2>
-<div class="row marks">
-  <div style="background: var(--film)">
-    <img src="../../docs/brand/lockup-light.svg" width="400" />
-  </div>
-  <div style="background: var(--screen)">
-    <img src="../../docs/brand/lockup-dark.svg" width="400" />
-  </div>
-  <div style="background: var(--curtain)">
-    <img src="../../public/logo.svg" width="128" />
-  </div>
+<div style="padding: 50px 64px">
+  <p>INT. YOUR BROWSER. NIGHT.</p>
+  <h1 class="d">Dub Night Live</h1>
+  <svg class="line" viewBox="0 0 1200 40" preserveAspectRatio="none">
+    <path
+      d="M6 22C220 8 420 30 640 16S1010 10 1190 20M300 33C520 24 820 36 1100 27"
+      fill="none"
+      stroke="#d3121d"
+      stroke-width="5"
+      stroke-linecap="round"
+    />
+  </svg>
 </div>
-<p style="margin-top: 20px">
-  The mark is a cue strip seen up close: one line about to be spoken, one line
-  already running, and the bar they cross.
-</p>
-<h2>Color</h2>
-<div class="row sw">
-  <div style="background: var(--night); border: 1px solid var(--curtain)">
-    <b>Night</b>page<br />oklch(0.255 0.105 266)
+<section class="marks">
+  <div><img src="../../docs/brand/lockup-dark.svg" width="420" /></div>
+  <div style="background: var(--ink)">
+    <img src="../../docs/brand/wordmark-light.svg" width="400" />
   </div>
-  <div style="background: var(--curtain)">
-    <b>Curtain</b>panels<br />0.36 0.12 265
+  <div><img src="../../public/logo.svg" width="150" /></div>
+</section>
+<section>
+  <h2 class="d">Paper, type, pen</h2>
+  <div class="sw">
+    <div><i style="background: #fff"></i><b>Paper</b><br />#ffffff</div>
+    <div><i style="background: #111"></i><b>Type</b><br />#111111</div>
+    <div><i style="background: #d3121d"></i><b>Pen</b><br />#d3121d</div>
+    <div>
+      <i style="background: #ff5a62"></i><b>Pen on black</b><br />#ff5a62
+    </div>
+    <div>
+      <i style="background: #ffe45c"></i><b>Highlighter</b><br />#ffe45c
+    </div>
   </div>
-  <div style="background: var(--film)">
-    <b>Film</b>cue strip<br />0.175 0.065 267
+</section>
+<section>
+  <div class="two">
+    <div>
+      <p class="d" style="font-size: 92px">Courier Prime</p>
+      <p style="margin-top: 20px">Everything typed: titles, lines, buttons.</p>
+      <p style="margin-top: 32px">
+        <span class="btn" style="background: var(--ink); color: #fff"
+          >Start Recording</span
+        ><span class="btn">Watch Example</span>
+      </p>
+    </div>
+    <div>
+      <p class="pen" style="font-size: 110px">Reenie Beanie</p>
+      <p style="margin-top: 20px">
+        Only what a person wrote by hand, always in red.
+      </p>
+    </div>
   </div>
-  <div style="background: var(--screen); color: var(--ink)">
-    <b>Screen</b>text, buttons<br />0.975 0.01 258
-  </div>
-  <div style="background: var(--a); color: var(--ink)">
-    <b>Voice A</b>marigold<br />0.84 0.145 80
-  </div>
-  <div style="background: var(--b); color: var(--ink)">
-    <b>Voice B</b>blush<br />0.83 0.095 2
-  </div>
-</div>
-<h2>Type</h2>
-<div class="row type">
-  <div class="w d">
-    <div style="font-stretch: 60%">Say it fast</div>
-    <div style="font-stretch: 100%">Say it straight</div>
-    <div style="font-stretch: 150%">Say it slow</div>
-  </div>
-  <div>
-    <p style="color: var(--screen); font-size: 26px; line-height: 1.35">
-      Anybody for titles. Each word is as wide as it takes to say.
-    </p>
-    <p style="margin-top: 14px">
-      Figtree for everything you read or press. It stays at one width, so the
-      titles do the acting.
-    </p>
-  </div>
-</div>
-<h2>Cue strip</h2>
-<div class="band">
-  <div style="left: 244px; background: var(--a); font-stretch: 118%">
-    Where is the pizza?
-  </div>
-  <div style="left: 860px; background: var(--b); font-stretch: 150%">
-    I have a theory.
-  </div>
-  <i></i>
-</div>
-<h2>Controls</h2>
-<span class="btn" style="background: var(--screen); color: var(--ink)"
-  >Start Recording</span
-><span class="btn" style="border: 1px solid oklch(0.47 0.11 265)"
-  >Watch Example</span
->
-<h2>Rules</h2>
-<div class="row rules">
-  <div>
+</section>
+<section>
+  <h2 class="d">Rules</h2>
+  <div class="two">
     <p>
-      Color belongs to the voices. Marigold and blush are for spoken cues, never
-      for buttons or links.
+      The page is a script. Rules are 2 px, pictures have a 3 px edge, corners
+      are square.<br />Yellow means one thing: the second role is speaking.
     </p>
-    <p>
-      Mix widths inside one headline per page. Other titles keep a single width
-      each.
-    </p>
+    <div>
+      <p style="font-size: 40px; letter-spacing: -0.06em">
+        <span class="old">Never explain the joke.</span>
+      </p>
+      <p class="pen" style="font-size: 74px; margin-top: 12px">
+        red pen = a joke, not a rule
+      </p>
+    </div>
   </div>
-  <div>
-    <p>Corners are 8 px on panels and buttons, 4 px on cues.</p>
-    <p>
-      Never recolor the mark, stretch the finished wordmark or set it on a busy
-      picture.
-    </p>
-  </div>
-</div>
+</section>

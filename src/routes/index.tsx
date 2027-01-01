@@ -6,6 +6,7 @@ import { pageHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
 import { About } from '@/blocks/about';
 import { BeforeAfter } from '@/blocks/before-after';
+import { Closing } from '@/blocks/closing';
 import { ClipLibrary } from '@/blocks/dubbing/clip-library';
 import { FAQ, HOME_FAQ } from '@/blocks/faq';
 import { Footer } from '@/blocks/footer';
@@ -16,10 +17,11 @@ import { HowItWorks } from '@/blocks/how-it-works';
 import { Rounds } from '@/blocks/rounds';
 import { Tips } from '@/blocks/tips';
 import { WaysToPlay } from '@/blocks/ways-to-play';
+import { PageShell } from '@/components/page-shell';
 
 function HomePage() {
   return (
-    <div className="bg-background text-foreground flex min-h-dvh flex-col">
+    <PageShell>
       <Header />
       <main>
         <Hero />
@@ -32,9 +34,10 @@ function HomePage() {
         <Tips />
         <GoodToKnow />
         <FAQ />
+        <Closing />
       </main>
       <Footer />
-    </div>
+    </PageShell>
   );
 }
 

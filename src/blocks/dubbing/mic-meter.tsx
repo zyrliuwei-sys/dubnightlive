@@ -17,8 +17,8 @@ export function MicMeter({ step }: { step: number }) {
         <span
           key={i}
           className={cn(
-            'flex-1 rounded-sm transition-colors duration-75',
-            i < step ? 'bg-primary' : 'bg-muted'
+            'flex-1 transition-colors duration-75',
+            i < step ? 'bg-pen' : 'bg-muted'
           )}
         />
       ))}

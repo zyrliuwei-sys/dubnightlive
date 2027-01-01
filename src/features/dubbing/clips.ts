@@ -10,6 +10,8 @@ export interface Cue {
   inMs: number;
   outMs: number;
   text: string;
+  /** Set when the player wrote this line. */
+  rewritten?: boolean;
 }
 
 export interface Clip {

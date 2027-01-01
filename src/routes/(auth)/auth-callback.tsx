@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 
 import { useSession } from '@/core/auth/client';
 import { apiGet } from '@/lib/api-client';
+import { privateHead } from '@/lib/page-head';
 import {
   isAllowedAppProtocolUrl,
   isAppProtocolUrl,
@@ -81,7 +82,7 @@ function AuthCallbackPage() {
   }, [isPending, session?.user, configQuery.isSuccess, configQuery.data]);
 
   return (
-    <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-3 p-6">
+    <div className="script bg-background flex min-h-svh flex-col items-center justify-center gap-3 p-6">
       {error ? (
         <p className="text-destructive text-sm">{error}</p>
       ) : (
@@ -97,5 +98,6 @@ function AuthCallbackPage() {
 }
 
 export const Route = createFileRoute('/(auth)/auth-callback')({
+  head: () => privateHead(m['common.sign.sign_in_title']()),
   component: AuthCallbackPage,
 });

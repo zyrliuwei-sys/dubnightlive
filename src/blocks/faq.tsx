@@ -1,5 +1,6 @@
 import { tDynamic } from '@/core/i18n/dynamic';
 import { m } from '@/paraglide/messages.js';
+import { TITLE } from '@/components/page-shell';
 import {
   Accordion,
   AccordionContent,
@@ -8,8 +9,9 @@ import {
 } from '@/components/ui/accordion';
 
 export const HOME_FAQ = [
+  'dub_night',
   'free',
-  'official_online',
+  'solo',
   'need',
   'friend',
   'online_rooms',
@@ -18,6 +20,7 @@ export const HOME_FAQ = [
   'phone',
   'voice',
   'download',
+  'no_steam',
   'affiliation',
 ] as const;
 export const COMPARE_FAQ = [
@@ -34,21 +37,19 @@ export function FAQ({ keys = HOME_FAQ }: { keys?: readonly FaqKey[] }) {
   return (
     <section
       id="faq"
-      className="scroll-mt-16 px-4 py-20 sm:px-6 sm:py-28 lg:px-10"
+      className="page-x border-foreground scroll-mt-16 border-t-2 py-20 sm:py-28"
     >
-      <div className="mx-auto grid max-w-[84rem] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:gap-16">
-        <h2 className="font-display text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">
-          {m['landing.faq.title']()}
-        </h2>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:gap-16">
+        <h2 className={TITLE}>{m['landing.faq.title']()}</h2>
         <Accordion className="w-full" multiple>
           {keys.map((key) => (
             <AccordionItem key={key} value={key}>
-              <AccordionTrigger className="cursor-pointer py-5 text-left text-lg font-semibold hover:no-underline">
+              <AccordionTrigger className="cursor-pointer rounded-none py-5 text-left text-xl font-bold tracking-[-0.02em] hover:no-underline">
                 {tDynamic(`landing.faq.${key}.question`)}
               </AccordionTrigger>
               <AccordionContent
                 hiddenUntilFound
-                className="text-muted-foreground max-w-prose pb-5 text-base leading-relaxed"
+                className="max-w-prose pb-6 text-lg leading-relaxed"
               >
                 {tDynamic(`landing.faq.${key}.answer`)}
               </AccordionContent>

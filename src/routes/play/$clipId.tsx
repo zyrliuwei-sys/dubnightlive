@@ -1,17 +1,19 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { clipAsset, getClip } from '@/features/dubbing/clips';
 
+import { envConfigs } from '@/config';
 import { pageHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
 import { SceneNotes } from '@/blocks/dubbing/scene-notes';
 import { Studio } from '@/blocks/dubbing/studio';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
+import { PageShell } from '@/components/page-shell';
 
 function PlayPage() {
   const clip = getClip(Route.useParams().clipId)!;
   return (
-    <div className="bg-background text-foreground min-h-dvh">
+    <PageShell>
       <Header />
       <main>
         {/* A fresh studio per clip: no take ever carries over. */}
@@ -19,10 +21,10 @@ function PlayPage() {
         <SceneNotes clip={clip} />
       </main>
       {/* Keeps the footer clear of the phone action bar. */}
-      <div className="bg-secondary pb-24 lg:pb-0">
+      <div className="pb-24 lg:pb-0">
         <Footer />
       </div>
-    </div>
+    </PageShell>
   );
 }
 
@@ -37,8 +39,7 @@ export const Route = createFileRoute('/play/$clipId')({
       path: `/play/${clip.id}`,
       title: m['dub.play.title']({
         title: clip.title,
-        roleA: clip.roles.A,
-        roleB: clip.roles.B,
+        appName: envConfigs.app_name,
       }),
       description: m['dub.play.description']({ tagline: clip.tagline }),
       image: clipAsset(clip, clip.poster),

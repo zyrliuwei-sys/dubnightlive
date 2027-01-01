@@ -19,7 +19,7 @@ export function GuestPostLanding() {
     <section className="px-4 py-20 sm:py-28">
       <div className="mx-auto max-w-4xl">
         <div className="text-center">
-          <h1 className="font-serif text-4xl font-normal tracking-tight sm:text-5xl">
+          <h1 className="font-display text-4xl sm:text-6xl">
             {m['guest_posts.landing.title']()}
           </h1>
           <p className="text-muted-foreground mx-auto mt-5 max-w-2xl">
@@ -35,7 +35,7 @@ export function GuestPostLanding() {
           <>
             <ol className="mt-14 grid gap-4 sm:grid-cols-3">
               {steps.map((s, i) => (
-                <li key={i} className="rounded-2xl border p-5">
+                <li key={i} className="border-2 p-5">
                   <s.icon className="text-muted-foreground size-5" />
                   <p className="mt-3 text-sm">
                     <span className="font-medium">{i + 1}. </span>
@@ -47,10 +47,7 @@ export function GuestPostLanding() {
 
             <div className="mt-10 grid gap-4 sm:grid-cols-2">
               {(info?.packages ?? []).map((p) => (
-                <div
-                  key={p.productId}
-                  className="flex flex-col rounded-2xl border p-6"
-                >
+                <div key={p.productId} className="flex flex-col border-2 p-6">
                   <p className="font-medium">{p.planName}</p>
                   <p className="mt-2 text-3xl font-semibold">
                     {formatPrice(p.priceInCents, p.currency)}

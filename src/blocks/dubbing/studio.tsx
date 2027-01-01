@@ -1,6 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker } from '@tanstack/react-router';
 import { clipAsset, nextClip, type Clip } from '@/features/dubbing/clips';
+import {
+  readRewrites,
+  rewrite,
+  saveRewrites,
+  type Rewrites,
+} from '@/features/dubbing/rewrites';
 import {
   formatClock,
   SYNC_LIMIT_MS,
@@ -27,14 +33,13 @@ import { Link } from '@/core/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
 import { useConfirm } from '@/hooks/use-confirm';
+import { BIG } from '@/components/page-shell';
 import { Button, buttonVariants } from '@/components/ui/button';
 
 import { CueBand } from './cue-band';
 import { CuePrompt } from './cue-prompt';
 import { MicMeter } from './mic-meter';
-import { RoleBadge } from './role-badge';
-
-const BIG = 'h-12 rounded-xl px-5 text-base font-semibold';
+import { Script } from './script';
 
 export function Studio({ clip }: { clip: Clip }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -42,6 +47,14 @@ export function Studio({ clip }: { clip: Clip }) {
   const [example, setExample] = useState(false);
   const studio = useStudio(clip, videoRef);
   const { phase, unsaved } = studio;
+  // The player's own words. Read after hydration: the server can't know them.
+  const [lines, setLines] = useState<Rewrites>([]);
+  useEffect(() => setLines(readRewrites(clip)), [clip]);
+  const scene = useMemo(() => rewrite(clip, lines), [clip, lines]);
+  const changeLines = (next: Rewrites) => {
+    setLines(next);
+    saveRewrites(clip, next);
+  };
   const { confirm, dialog } = useConfirm();
   // After the scene itself, so the example never delays recording.
   const exampleSrc = useVideoFile(
@@ -69,6 +82,8 @@ export function Studio({ clip }: { clip: Clip }) {
   );
   const openMic = () => {
     setExample(false);
+    // Editing the script may have scrolled the picture away.
+    window.scrollTo({ top: 0, behavior: 'instant' });
     void studio.openMic();
   };
   const performing = phase === 'countdown' || phase === 'recording';
@@ -76,9 +91,13 @@ export function Studio({ clip }: { clip: Clip }) {
     phase === 'loading' || phase === 'ready' || phase === 'load-error';
 
   return (
-    <div className="mx-auto grid max-w-[89rem] gap-4 px-4 pt-4 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(20rem,1fr)] lg:gap-12 lg:px-10 lg:pt-6 lg:pb-20">
-      <section aria-label={m['dub.studio.stage']()} className="min-w-0">
-        <div className="overflow-hidden rounded-xl bg-[var(--band)]">
+    <div className="flex flex-col lg:min-h-[calc(100dvh-4rem)]">
+      <section
+        aria-label={m['dub.studio.stage']()}
+        className="page-x max-lg:px-0"
+      >
+        {/* Sized by the window, so the page with your line stays in view. */}
+        <div className="border-foreground mx-auto overflow-hidden bg-[var(--band)] max-lg:border-y-3 lg:w-[min(100%,calc((100dvh-29rem)*16/9),70rem)] lg:min-w-[30rem] lg:border-3">
           <div className="relative aspect-video">
             <video
               ref={videoRef}
@@ -121,7 +140,7 @@ export function Studio({ clip }: { clip: Clip }) {
               >
                 <span
                   key={studio.count}
-                  className="font-display animate-in zoom-in-150 text-9xl font-extrabold text-white duration-300 motion-reduce:animate-none"
+                  className="font-display animate-in zoom-in-150 text-9xl text-white duration-300 motion-reduce:animate-none"
                 >
                   {studio.count}
                 </span>
@@ -130,7 +149,7 @@ export function Studio({ clip }: { clip: Clip }) {
             {phase === 'recording' && (
               <p
                 role="status"
-                className="absolute top-3 left-3 flex items-center gap-2 rounded-md bg-red-700 px-2.5 py-1 text-sm font-semibold text-white"
+                className="bg-pen absolute top-3 left-3 flex items-center gap-2 px-4 py-1.5 text-base font-bold text-white"
               >
                 <span className="size-2.5 animate-pulse rounded-full bg-white motion-reduce:animate-none" />
                 {m['dub.studio.recording']()}
@@ -146,99 +165,110 @@ export function Studio({ clip }: { clip: Clip }) {
               </p>
             )}
           </div>
-          <CueBand clip={clip} getMs={getMs} />
+          {/* The example speaks the original lines. */}
+          <CueBand clip={example ? clip : scene} getMs={getMs} />
           {phase === 'review' && (
             <Transport clip={clip} studio={studio} getMs={getMs} />
           )}
         </div>
-        {performing && (
-          <div className="mt-4">
-            <CuePrompt clip={clip} getMs={getMs} />
-          </div>
-        )}
       </section>
 
-      <section aria-label={m['dub.studio.controls']()} className="min-w-0">
-        <h1 className="font-display text-4xl leading-[1.02] font-extrabold tracking-[-0.02em] text-balance lg:text-5xl">
-          {clip.title}
-        </h1>
-        {!performing && (
-          <p className="text-muted-foreground mt-3 text-lg">{clip.tagline}</p>
-        )}
-
-        <Notice studio={studio} />
-
-        {phase === 'load-error' && (
-          <div role="alert" className="bg-card mt-4 rounded-xl border p-4">
-            <p className="font-semibold">{m['dub.studio.load_error']()}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button className={BIG} onClick={studio.reload}>
-                <RotateCcw />
-                {m['dub.studio.retry_load']()}
-              </Button>
-              <Link
-                href={`/play/${nextClip(clip.id).id}`}
-                className={cn(buttonVariants({ variant: 'outline' }), BIG)}
-              >
-                {m['dub.studio.other_clip']()}
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {(phase === 'ready' || phase === 'loading') && (
-          <>
-            <Script clip={clip} />
-            <p className="text-muted-foreground mt-4 text-sm">
-              {m['dub.studio.solo_hint']()}
-            </p>
+      {performing ? (
+        <section
+          aria-label={m['dub.studio.controls']()}
+          className="mt-4 flex flex-1 flex-col"
+        >
+          <h1 className="sr-only">{clip.title}</h1>
+          <CuePrompt clip={scene} mic={studio.mic} getMs={getMs}>
             <ActionBar>
               <Button
-                className={cn(BIG, 'flex-1')}
-                disabled={phase !== 'ready' || studio.opening}
-                onClick={openMic}
-              >
-                {studio.opening ? (
-                  <Loader2 className="animate-spin" />
-                ) : (
-                  <Mic />
-                )}
-                {m['dub.studio.try_mic']()}
-              </Button>
-              <Button
                 variant="outline"
-                className={BIG}
-                disabled={!exampleSrc}
-                onClick={() => setExample((on) => !on)}
+                className={cn(BIG, 'bg-transparent max-lg:flex-1')}
+                onClick={studio.cancel}
               >
-                {example ? <X /> : <Play />}
-                {example
-                  ? m['dub.studio.close_example']()
-                  : m['dub.example.watch']()}
+                <X />
+                {m['dub.studio.cancel_take']()}
               </Button>
             </ActionBar>
-          </>
-        )}
+          </CuePrompt>
+        </section>
+      ) : (
+        <section
+          aria-label={m['dub.studio.controls']()}
+          className="page-x grid flex-1 content-start gap-x-16 gap-y-8 pt-6 pb-12 lg:grid-cols-2 lg:pt-7"
+        >
+          <div className="min-w-0">
+            <h1 className="font-display text-4xl leading-none text-balance lg:text-5xl">
+              {clip.title}
+            </h1>
+            {phase !== 'review' && (
+              <p className="mt-3 text-lg lg:text-xl">{clip.tagline}</p>
+            )}
+            <Notice studio={studio} />
+            {phase === 'load-error' && (
+              <div role="alert" className="mt-5 border-2 p-5">
+                <p className="font-bold">{m['dub.studio.load_error']()}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button className={BIG} onClick={studio.reload}>
+                    <RotateCcw />
+                    {m['dub.studio.retry_load']()}
+                  </Button>
+                  <Link
+                    href={`/play/${nextClip(clip.id).id}`}
+                    className={cn(buttonVariants({ variant: 'outline' }), BIG)}
+                  >
+                    {m['dub.studio.other_clip']()}
+                  </Link>
+                </div>
+              </div>
+            )}
+            {(phase === 'ready' || phase === 'loading') && (
+              <>
+                <p className="mt-4 max-w-[34rem] text-base">
+                  {m['dub.studio.solo_hint']()}
+                </p>
+                <ActionBar>
+                  <Button
+                    className={cn(BIG, 'flex-1')}
+                    disabled={phase !== 'ready' || studio.opening}
+                    onClick={openMic}
+                  >
+                    {studio.opening ? (
+                      <Loader2 className="animate-spin" />
+                    ) : (
+                      <Mic />
+                    )}
+                    {m['dub.studio.try_mic']()}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className={BIG}
+                    disabled={!exampleSrc}
+                    onClick={() => setExample((on) => !on)}
+                  >
+                    {example ? <X /> : <Play />}
+                    {example
+                      ? m['dub.studio.close_example']()
+                      : m['dub.example.watch']()}
+                  </Button>
+                </ActionBar>
+              </>
+            )}
+            {phase === 'review' && (
+              <ReviewNotes clip={clip} studio={studio} onRetake={openMic} />
+            )}
+          </div>
+          <div className="min-w-0">
+            {(phase === 'ready' || phase === 'loading') && (
+              <Script clip={clip} lines={lines} onChange={changeLines} />
+            )}
 
-        {phase === 'mic' && <MicCheck clip={clip} studio={studio} />}
+            {phase === 'mic' && <MicCheck clip={scene} studio={studio} />}
 
-        {performing && (
-          <ActionBar>
-            <Button
-              variant="outline"
-              className={cn(BIG, 'flex-1')}
-              onClick={studio.cancel}
-            >
-              <X />
-              {m['dub.studio.cancel_take']()}
-            </Button>
-          </ActionBar>
-        )}
-
-        {phase === 'review' && (
-          <Review clip={clip} studio={studio} onRetake={openMic} />
-        )}
-      </section>
+            {phase === 'review' && <Review studio={studio} />}
+          </div>
+        </section>
+      )}
       {dialog}
     </div>
   );
@@ -247,7 +277,7 @@ export function Studio({ clip }: { clip: Clip }) {
 /** Pinned within thumb reach on phones, in the flow on larger screens. */
 function ActionBar({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-background fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:*:px-3.5 lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0">
+    <div className="bg-background fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:*:px-2.5 max-sm:*:text-[0.95rem] lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0">
       {children}
     </div>
   );
@@ -258,28 +288,10 @@ function Notice({ studio }: { studio: Studio }) {
   return (
     <p
       role="alert"
-      className="bg-card border-destructive mt-4 rounded-xl border-2 p-4 text-sm leading-relaxed"
+      className="border-pen mt-5 border-2 p-4 text-base leading-relaxed"
     >
       {tDynamic(`dub.notice.${studio.notice}`)}
     </p>
-  );
-}
-
-function Script({ clip }: { clip: Clip }) {
-  return (
-    <ol className="mt-5 space-y-3">
-      {clip.cues.map((cue) => (
-        <li key={cue.inMs} className="flex gap-3">
-          <RoleBadge role={cue.role} />
-          <p className="text-lg leading-snug">
-            <span className="text-muted-foreground block text-sm">
-              {clip.roles[cue.role]}
-            </span>
-            {cue.text}
-          </p>
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -293,20 +305,20 @@ function MicCheck({ clip, studio }: { clip: Clip; studio: Studio }) {
   }, []);
   return (
     <>
-      <div className="bg-card mt-5 rounded-xl p-5">
-        <p className="font-semibold" role="status">
+      <div className="border-2 p-5">
+        <p className="font-bold" role="status">
           {heard ? m['dub.mic.heard']() : m['dub.mic.say_something']()}
         </p>
         <div className="mt-3">
           <MicMeter step={step} />
         </div>
-        <p className="text-muted-foreground mt-3 text-sm">
+        <p className="text-muted-foreground mt-3 text-base">
           {!heard && waited
             ? m['dub.mic.quiet_hint']()
             : m['dub.mic.headphones']()}
         </p>
       </div>
-      <p className="text-muted-foreground mt-4 text-sm">
+      <p className="mt-4 text-lg">
         {m['dub.studio.first_line']({
           role: clip.roles[clip.cues[0].role],
           line: clip.cues[0].text,
@@ -347,7 +359,7 @@ function Transport({
     <div className="flex items-center gap-3 px-3 py-2 text-white">
       <Button
         size="icon"
-        className="size-11 rounded-xl"
+        className="text-ink size-11 rounded-none bg-white hover:bg-white/80"
         onClick={studio.togglePlay}
         aria-label={
           studio.playing ? m['dub.example.pause']() : m['dub.studio.play']()
@@ -363,7 +375,7 @@ function Transport({
         value={ms}
         aria-label={m['dub.studio.position']()}
         aria-valuetext={formatClock(ms)}
-        className="accent-primary h-11 min-w-0 flex-1"
+        className="h-11 min-w-0 flex-1 accent-white"
         onChange={(e) => {
           const to = Number(e.target.value);
           setMs(to);
@@ -387,7 +399,7 @@ function Level({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-sm font-medium">
+    <label className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-base font-bold">
       {label}
       <input
         type="range"
@@ -405,7 +417,8 @@ function Level({
   );
 }
 
-function Review({
+/** Beside the controls: what to do if the take isn't the one. */
+function ReviewNotes({
   clip,
   studio,
   onRetake,
@@ -414,106 +427,14 @@ function Review({
   studio: Studio;
   onRetake: () => void;
 }) {
-  const { syncMs, levels, exporting } = studio;
-  const working = exporting === 'working';
+  const working = studio.exporting === 'working';
   return (
     <>
       {studio.take?.quiet && (
-        <p role="status" className="bg-card mt-4 rounded-xl border p-4 text-sm">
+        <p role="status" className="mt-5 border-2 p-4 text-base">
           {m['dub.studio.quiet_take']()}
         </p>
       )}
-      <div className="bg-card mt-5 rounded-xl px-5 py-4">
-        <Level
-          label={m['dub.studio.voice']()}
-          value={levels.voice}
-          onChange={(voice) => studio.setLevels({ ...levels, voice })}
-        />
-        <Level
-          label={m['dub.studio.background']()}
-          value={levels.backing}
-          onChange={(backing) => studio.setLevels({ ...levels, backing })}
-        />
-        <div className="grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-3 text-sm font-medium sm:grid-cols-[6.5rem_minmax(0,1fr)]">
-          {m['dub.studio.sync']()}
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              className="size-11 rounded-xl"
-              disabled={syncMs <= -SYNC_LIMIT_MS}
-              onClick={() => studio.setSync(syncMs - SYNC_STEP_MS)}
-              aria-label={m['dub.studio.sync_earlier']()}
-            >
-              <Minus />
-            </Button>
-            <output className="min-w-0 flex-1 text-center tabular-nums">
-              {syncMs === 0
-                ? m['dub.studio.sync_zero']()
-                : syncMs > 0
-                  ? m['dub.studio.sync_later_by']({ ms: syncMs })
-                  : m['dub.studio.sync_earlier_by']({ ms: -syncMs })}
-            </output>
-            <Button
-              variant="outline"
-              size="icon"
-              className="size-11 rounded-xl"
-              disabled={syncMs >= SYNC_LIMIT_MS}
-              onClick={() => studio.setSync(syncMs + SYNC_STEP_MS)}
-              aria-label={m['dub.studio.sync_later']()}
-            >
-              <Plus />
-            </Button>
-          </div>
-        </div>
-        <p className="text-muted-foreground mt-1 pb-1 text-sm">
-          {m['dub.studio.sync_hint']()}
-        </p>
-      </div>
-
-      {exporting === 'failed' && (
-        <div
-          role="alert"
-          className="border-destructive bg-card mt-4 rounded-xl border-2 p-4 text-sm"
-        >
-          <p>{m['dub.studio.export_failed']()}</p>
-          <Button
-            variant="outline"
-            className="mt-3 h-11 rounded-xl px-4"
-            onClick={studio.downloadAudio}
-          >
-            <Download />
-            {m['dub.studio.download_audio']()}
-          </Button>
-        </div>
-      )}
-      {exporting === 'share-ready' && (
-        <p role="status" className="mt-4 text-sm">
-          {m['dub.studio.share_ready']()}
-        </p>
-      )}
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          className={BIG}
-          disabled={studio.opening || working}
-          onClick={onRetake}
-        >
-          <RotateCcw />
-          {m['dub.studio.try_again']()}
-        </Button>
-        <Link
-          href={`/play/${nextClip(clip.id).id}`}
-          className={cn(buttonVariants({ variant: 'ghost' }), BIG)}
-        >
-          {m['dub.studio.play_another']()}
-        </Link>
-      </div>
-      <p className="text-muted-foreground mt-4 text-sm">
-        {m['dub.studio.local_note']()}
-      </p>
-
       <ActionBar>
         <Button
           className={cn(BIG, 'flex-1')}
@@ -535,6 +456,105 @@ function Review({
           </Button>
         )}
       </ActionBar>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          className={BIG}
+          disabled={studio.opening || working}
+          onClick={onRetake}
+        >
+          <RotateCcw />
+          {m['dub.studio.try_again']()}
+        </Button>
+        <Link
+          href={`/play/${nextClip(clip.id).id}`}
+          className={cn(
+            buttonVariants({ variant: 'ghost' }),
+            BIG,
+            'max-sm:px-3'
+          )}
+        >
+          {m['dub.studio.play_another']()}
+        </Link>
+      </div>
+      <p className="mt-5 max-w-[34rem] text-base">
+        {m['dub.studio.local_note']()}
+      </p>
+    </>
+  );
+}
+
+function Review({ studio }: { studio: Studio }) {
+  const { syncMs, levels, exporting } = studio;
+  const working = exporting === 'working';
+  return (
+    <>
+      <div className="border-2 px-5 py-4">
+        <Level
+          label={m['dub.studio.voice']()}
+          value={levels.voice}
+          onChange={(voice) => studio.setLevels({ ...levels, voice })}
+        />
+        <Level
+          label={m['dub.studio.background']()}
+          value={levels.backing}
+          onChange={(backing) => studio.setLevels({ ...levels, backing })}
+        />
+        <div className="grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-3 text-base font-bold sm:grid-cols-[6.5rem_minmax(0,1fr)]">
+          {m['dub.studio.sync']()}
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-11 rounded-none"
+              disabled={syncMs <= -SYNC_LIMIT_MS}
+              onClick={() => studio.setSync(syncMs - SYNC_STEP_MS)}
+              aria-label={m['dub.studio.sync_earlier']()}
+            >
+              <Minus />
+            </Button>
+            <output className="min-w-0 flex-1 text-center tabular-nums">
+              {syncMs === 0
+                ? m['dub.studio.sync_zero']()
+                : syncMs > 0
+                  ? m['dub.studio.sync_later_by']({ ms: syncMs })
+                  : m['dub.studio.sync_earlier_by']({ ms: -syncMs })}
+            </output>
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-11 rounded-none"
+              disabled={syncMs >= SYNC_LIMIT_MS}
+              onClick={() => studio.setSync(syncMs + SYNC_STEP_MS)}
+              aria-label={m['dub.studio.sync_later']()}
+            >
+              <Plus />
+            </Button>
+          </div>
+        </div>
+        <p className="text-muted-foreground mt-1 pb-1 text-sm">
+          {m['dub.studio.sync_hint']()}
+        </p>
+      </div>
+
+      {exporting === 'failed' && (
+        <div role="alert" className="border-pen mt-4 border-2 p-4 text-base">
+          <p>{m['dub.studio.export_failed']()}</p>
+          <Button
+            variant="outline"
+            className={cn(BIG, 'mt-3')}
+            onClick={studio.downloadAudio}
+          >
+            <Download />
+            {m['dub.studio.download_audio']()}
+          </Button>
+        </div>
+      )}
+      {exporting === 'share-ready' && (
+        <p role="status" className="mt-4 text-sm">
+          {m['dub.studio.share_ready']()}
+        </p>
+      )}
     </>
   );
 }

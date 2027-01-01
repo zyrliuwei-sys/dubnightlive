@@ -24,7 +24,11 @@ export function Footer() {
       links: [
         { label: m['landing.footer.faq'](), href: '/#faq' },
         { label: m['landing.footer.compare'](), href: '/dub-night-live' },
-        { label: m['landing.footer.contact'](), href: '/settings/tickets' },
+        {
+          label: m['landing.footer.contact'](),
+          href: `mailto:${m['common.support.email']()}`,
+        },
+        { label: m['settings.tickets.title'](), href: '/settings/tickets' },
       ],
     },
     {
@@ -46,7 +50,6 @@ export function Footer() {
 
   return (
     <SiteFooter
-      tagline={m['landing.footer.tagline']()}
       columns={columns}
       notice={m['landing.footer.independent']()}
       badges={<FooterBadgeList className="mt-10" />}

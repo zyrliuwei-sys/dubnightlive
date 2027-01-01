@@ -1,9 +1,9 @@
 import type { ComponentType } from 'react';
 import { notFound, useLoaderData } from '@tanstack/react-router';
 
-import { envConfigs } from '@/config';
+import { pageHead, withAppName } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
-import { baseLocale, getLocale, localizeUrl } from '@/paraglide/runtime.js';
+import { baseLocale, getLocale } from '@/paraglide/runtime.js';
 
 type PageMeta = {
   title: string;
@@ -46,17 +46,12 @@ export function staticPageRouteOptions(slug: string) {
     },
     head: ({ loaderData }: { loaderData?: LoaderData }) => {
       if (!loaderData) return {};
-      const { meta, locale } = loaderData;
-      const canonical = localizeUrl(`${envConfigs.app_url}/${slug}`, {
-        locale: locale as ReturnType<typeof getLocale>,
-      }).href;
-      return {
-        meta: [
-          { title: meta.title },
-          { name: 'description', content: meta.description },
-        ],
-        links: [{ rel: 'canonical', href: canonical }],
-      };
+      const { meta } = loaderData;
+      return pageHead({
+        path: `/${slug}`,
+        title: withAppName(meta.title),
+        description: meta.description,
+      });
     },
     component: StaticPage,
   };
@@ -72,17 +67,21 @@ function StaticPage() {
 
   return (
     <article>
-      <header className="mb-8">
-        <h1 className="font-display text-foreground text-4xl leading-[1.02] font-extrabold tracking-[-0.02em] sm:text-6xl">
+      <header className="page-x border-foreground border-b-2 pt-10 pb-12 sm:pt-16 sm:pb-20">
+        <h1 className="font-display text-4xl leading-none sm:text-6xl">
           {meta.title}
         </h1>
-        <p className="text-muted-foreground mt-5 text-lg">{meta.description}</p>
-        <p className="text-muted-foreground mt-2 text-sm">
+        <p className="mt-5 max-w-[44rem] text-lg sm:text-xl">
+          {meta.description}
+        </p>
+        <p className="mt-3 text-base">
           {m['common.pages.last_updated']()}: {meta.updated_at}
         </p>
       </header>
-      <div className="text-foreground/90 text-base leading-7">
-        <Content />
+      <div className="page-x pt-4 pb-20 sm:pb-28">
+        <div className="max-w-[46rem] text-lg leading-8">
+          <Content />
+        </div>
       </div>
     </article>
   );

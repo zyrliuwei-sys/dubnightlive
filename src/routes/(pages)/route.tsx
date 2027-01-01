@@ -4,6 +4,7 @@ import { MDXProvider } from '@mdx-js/react';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
 import { mdxComponents } from '@/components/mdx-components';
+import { PageShell } from '@/components/page-shell';
 
 export const Route = createFileRoute('/(pages)')({
   component: PagesLayout,
@@ -11,14 +12,14 @@ export const Route = createFileRoute('/(pages)')({
 
 function PagesLayout() {
   return (
-    <div className="bg-background text-foreground flex min-h-dvh flex-col">
+    <PageShell>
       <Header />
-      <main className="mx-auto w-full max-w-[56rem] flex-1 px-4 pt-8 pb-20 sm:px-6 sm:pt-14 sm:pb-28">
+      <main className="flex-1">
         <MDXProvider components={mdxComponents}>
           <Outlet />
         </MDXProvider>
       </main>
       <Footer />
-    </div>
+    </PageShell>
   );
 }

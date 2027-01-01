@@ -2,12 +2,15 @@ import { createFileRoute } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
-import { envConfigs } from '@/config';
+import { pageHead, withAppName } from '@/lib/page-head';
+import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
-import { getLocale, locales, localizeUrl } from '@/paraglide/runtime.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
 import { BlogCard } from '@/components/blog-card';
+import { BIG, PageShell } from '@/components/page-shell';
+import { buttonVariants } from '@/components/ui/button';
 import { formatPostDate } from '@/content/posts';
 import { getBlogPostsFn, getGuestPostsOpenFn } from '@/content/posts/server';
 
@@ -21,28 +24,13 @@ export const Route = createFileRoute('/blog/')({
     return { locale, posts, guestPostsOpen };
   },
   head: ({ loaderData }) => {
-    const locale = loaderData?.locale;
-    const urlFor = (loc: string) =>
-      localizeUrl(`${envConfigs.app_url}/blog`, { locale: loc as any }).href;
-    return {
-      meta: [
-        {
-          title: `${m['blog.title']({}, { locale: locale as any })} | ${envConfigs.app_name}`,
-        },
-        {
-          name: 'description',
-          content: m['blog.description']({}, { locale: locale as any }),
-        },
-      ],
-      links: [
-        { rel: 'canonical', href: urlFor(locale ?? 'en') },
-        ...locales.map((loc) => ({
-          rel: 'alternate',
-          hrefLang: loc,
-          href: urlFor(loc),
-        })),
-      ],
-    };
+    // An empty list has nothing to offer a searcher yet.
+    return pageHead({
+      path: '/blog',
+      title: withAppName(m['blog.title']()),
+      description: m['blog.description'](),
+      index: !!loaderData?.posts.length,
+    });
   },
   component: BlogPage,
 });
@@ -51,15 +39,15 @@ function BlogPage() {
   const { locale, posts, guestPostsOpen } = Route.useLoaderData();
 
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
+    <PageShell>
       <Header />
-      <main className="flex-1 px-4 py-16 sm:py-24">
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-16 text-center">
-            <h1 className="font-serif text-4xl font-normal tracking-tight sm:text-5xl">
+      <main className="page-x flex-1 py-16 sm:py-24">
+        <div className="max-w-6xl">
+          <div className="mb-16">
+            <h1 className="font-display text-4xl leading-[1.04] sm:text-6xl">
               {m['blog.title']()}
             </h1>
-            <p className="text-muted-foreground mx-auto mt-5 max-w-lg">
+            <p className="text-muted-foreground mt-5 max-w-lg">
               {m['blog.description']()}
             </p>
             {guestPostsOpen && (
@@ -73,9 +61,15 @@ function BlogPage() {
             )}
           </div>
           {posts.length === 0 ? (
-            <p className="text-muted-foreground text-center">
-              {m['blog.no_posts']()}
-            </p>
+            <>
+              <p className="text-lg">{m['blog.no_posts']()}</p>
+              <Link
+                href="/#clips"
+                className={cn(buttonVariants(), BIG, 'mt-6')}
+              >
+                {m['dub.mictest.play']()}
+              </Link>
+            </>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => (
@@ -96,6 +90,6 @@ function BlogPage() {
         </div>
       </main>
       <Footer />
-    </div>
+    </PageShell>
   );
 }

@@ -1,38 +1,33 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { pageHead, withAppName } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
-import { getLocale } from '@/paraglide/runtime.js';
 import { Footer } from '@/blocks/footer';
 import { GuestPostLanding } from '@/blocks/guest-post';
 import { Header } from '@/blocks/header';
+import { PageShell } from '@/components/page-shell';
+import { getGuestPostsOpenFn } from '@/content/posts/server';
 
 export const Route = createFileRoute('/guest-post')({
-  loader: () => {
-    const locale = getLocale();
-    return {
-      title: m['guest_posts.landing.title']({}, { locale }),
-      description: m['guest_posts.landing.description']({}, { locale }),
-    };
-  },
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: loaderData.title },
-          { name: 'description', content: loaderData.description },
-        ]
-      : [],
-  }),
+  loader: async () => ({ open: await getGuestPostsOpenFn() }),
+  head: ({ loaderData }) =>
+    pageHead({
+      path: '/guest-post',
+      title: withAppName(m['guest_posts.landing.title']()),
+      description: m['guest_posts.landing.description'](),
+      index: !!loaderData?.open,
+    }),
   component: GuestPostPage,
 });
 
 function GuestPostPage() {
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
+    <PageShell>
       <Header />
-      <main className="flex-1">
+      <main className="page-x flex-1">
         <GuestPostLanding />
       </main>
       <Footer />
-    </div>
+    </PageShell>
   );
 }
