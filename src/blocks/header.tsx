@@ -8,6 +8,5 @@ export function Header() {
     { href: '/mic-test', label: m['landing.nav.mic']() },
   ];
 
-  // Playing needs no account, so visitors are never nudged to make one.
-  return <SiteHeader navLinks={navLinks} guestAction={false} />;
+  return <SiteHeader navLinks={navLinks} />;
 }

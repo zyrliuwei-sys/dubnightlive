@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 import { useSession } from '@/core/auth/client';
-import { Link } from '@/core/i18n/navigation';
+import { Link, usePathname } from '@/core/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
 import { LocaleSelector } from '@/components/locale-selector';
@@ -25,17 +25,30 @@ const isExternalHref = (href: string) => /^https?:\/\//.test(href);
 
 export function SiteHeader({
   navLinks,
-  guestAction = true,
   className,
 }: {
   navLinks?: NavLink[];
-  /** Show the "get started" button to signed-out visitors. */
-  guestAction?: boolean;
   className?: string;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { data: session } = useSession();
+  const { data: session, isPending } = useSession();
+  const pathname = usePathname();
   const user = session?.user;
+  const signIn = (
+    <Link
+      // Back to the page they were on, not to an account page.
+      href={`/sign-in?callbackUrl=${encodeURIComponent(pathname)}`}
+      className={cn(
+        buttonVariants({ variant: 'outline' }),
+        'h-11 border-2 bg-transparent px-4 text-base font-bold',
+        // Holds its place, so signed-in visitors never see it flash.
+        isPending && 'invisible'
+      )}
+      onClick={() => setMobileOpen(false)}
+    >
+      {m['common.nav.sign_in']()}
+    </Link>
+  );
 
   return (
     <header className={cn('bg-background sticky top-0 z-50 w-full', className)}>
@@ -81,12 +94,9 @@ export function SiteHeader({
               email={user.email}
               image={user.image}
             />
-          ) : guestAction ? (
-            <Link href="/settings" className={cn(buttonVariants(), 'gap-1.5')}>
-              {m['common.nav.get_started']()}
-              <ArrowRight className="size-4" />
-            </Link>
-          ) : null}
+          ) : (
+            signIn
+          )}
         </div>
 
         {/* Mobile toggle */}
@@ -139,15 +149,9 @@ export function SiteHeader({
                 email={user.email}
                 image={user.image}
               />
-            ) : guestAction ? (
-              <Link
-                href="/settings"
-                className={cn(buttonVariants(), 'gap-1.5')}
-                onClick={() => setMobileOpen(false)}
-              >
-                {m['common.nav.get_started']()}
-              </Link>
-            ) : null}
+            ) : (
+              signIn
+            )}
           </div>
         </div>
       )}
