@@ -147,7 +147,9 @@ export async function submitUrls(
           'User-Agent': `IndexNowClient (+${siteOrigin()})`,
         },
         body,
-        redirect: 'error',
+        // Workers throws on 'error' before sending anything. 'manual' also never
+        // follows; a 3xx status is then reported as a failed attempt.
+        redirect: 'manual',
         signal: AbortSignal.timeout(10_000),
       });
       status = response.status;

@@ -246,7 +246,8 @@ test('submission deduplicates URLs, removes fragments, and stops after HTTP 202'
       assert.equal(body.host, 'indexnow.example.com');
       assert.equal(body.keyLocation, `${origin}/${key}.txt`);
       assert.deepEqual(body.urlList, [`${origin}/page`]);
-      assert.equal(options?.redirect, 'error');
+      // Cloudflare Workers rejects 'error' without sending the request.
+      assert.equal(options?.redirect, 'manual');
       assert.ok(options?.signal);
       return new Response('', { status: 202 });
     }
@@ -274,6 +275,22 @@ test('provider retries are bounded and never expose its response body', async (t
   assert.equal(result.results[0].ok, true);
   assert.equal(fetchMock.mock.callCount(), 3);
   assert.ok(!JSON.stringify(result).includes(key));
+});
+
+test('a redirecting engine is a failed attempt and the next one is tried', async (t) => {
+  const statuses = [302, 200];
+  const fetchMock = t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(null, { status: statuses.shift()! })
+  );
+  const result = await submitUrls(key, [origin]);
+  assert.deepEqual(
+    result.results[0].attempts.map((attempt) => attempt.status),
+    [302, 200]
+  );
+  assert.equal(result.results[0].ok, true);
+  assert.equal(fetchMock.mock.callCount(), 2);
 });
 
 test('invalid ownership is reported without retrying on other engines', async (t) => {

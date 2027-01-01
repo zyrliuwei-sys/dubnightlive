@@ -46,6 +46,15 @@ exports, permission codes, and behavior that changes for end users.
 
 ---
 
+## 2027-01-01: IndexNow submissions on Cloudflare Workers
+
+Every IndexNow submission from a Workers deployment failed with "Network error
+or request timed out": Workers rejects `fetch(..., { redirect: 'error' })`
+before sending it. `src/modules/indexnow/service.ts` now uses `'manual'`.
+
+- [ ] Take the new service file (or re-run the IndexNow installer with
+      `--force`), redeploy, then submit again from `/admin/indexnow`.
+
 ## 2027-01-01: Optional R2 binding
 
 Existing S3 credentials keep working. To use Cloudflare's native R2 binding,
