@@ -10,6 +10,7 @@ import { ExamplePlayer } from '@/blocks/dubbing/example-player';
 import { COMPARE_FAQ, FAQ } from '@/blocks/faq';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
+import { COMPARE_ANSWERS, QuickAnswers } from '@/blocks/quick-answers';
 import { BIG, PageShell, TITLE } from '@/components/page-shell';
 import { buttonVariants } from '@/components/ui/button';
 
@@ -58,10 +59,7 @@ function ComparePage() {
               {m['dub.compare.disclaimer']()}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                href={`/play/${DEFAULT_CLIP.id}`}
-                className={cn(buttonVariants(), BIG)}
-              >
+              <Link href="/#play" className={cn(buttonVariants(), BIG)}>
                 {m['dub.compare.try']()}
               </Link>
               {(
@@ -163,6 +161,10 @@ function ComparePage() {
             </div>
           </div>
         </section>
+        <QuickAnswers
+          title={m['dub.compare.answers_title']()}
+          keys={COMPARE_ANSWERS}
+        />
         <FAQ keys={COMPARE_FAQ} />
       </main>
       <Footer />

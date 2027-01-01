@@ -10,10 +10,10 @@ import { Closing } from '@/blocks/closing';
 import { ClipLibrary } from '@/blocks/dubbing/clip-library';
 import { FAQ, HOME_FAQ } from '@/blocks/faq';
 import { Footer } from '@/blocks/footer';
-import { GoodToKnow } from '@/blocks/good-to-know';
 import { Header } from '@/blocks/header';
 import { Hero } from '@/blocks/hero';
 import { HowItWorks } from '@/blocks/how-it-works';
+import { HOME_ANSWERS, QuickAnswers } from '@/blocks/quick-answers';
 import { Rounds } from '@/blocks/rounds';
 import { Tips } from '@/blocks/tips';
 import { WaysToPlay } from '@/blocks/ways-to-play';
@@ -27,12 +27,16 @@ function HomePage() {
         <Hero />
         <ClipLibrary />
         <HowItWorks />
+        <QuickAnswers
+          title={m['dub.answers.title']()}
+          keys={HOME_ANSWERS}
+          compareLink
+        />
         <BeforeAfter />
         <About />
         <WaysToPlay />
         <Rounds />
         <Tips />
-        <GoodToKnow />
         <FAQ />
         <Closing />
       </main>
@@ -56,7 +60,7 @@ const homeJsonLd = () => [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: HOME_FAQ.map((key) => ({
+    mainEntity: [...HOME_ANSWERS, ...HOME_FAQ].map((key) => ({
       '@type': 'Question',
       name: tDynamic(`landing.faq.${key}.question`),
       acceptedAnswer: {

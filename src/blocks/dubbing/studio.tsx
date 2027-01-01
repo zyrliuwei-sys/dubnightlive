@@ -41,33 +41,51 @@ import { CuePrompt } from './cue-prompt';
 import { MicMeter } from './mic-meter';
 import { Script } from './script';
 
-export function Studio({ clip }: { clip: Clip }) {
+/** Makes the studio part of a page that has its own headline. */
+interface Embed {
+  intro: string;
+  /** Scripts to flip through. The first one is on the page at first. */
+  drafts: Rewrites[];
+}
+
+const sameLines = (a: Rewrites, b: Rewrites) =>
+  a.length === b.length && a.every((line, i) => line === b[i]);
+
+export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
+  const stageRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const exampleRef = useRef<HTMLVideoElement>(null);
   const [example, setExample] = useState(false);
   const studio = useStudio(clip, videoRef);
   const { phase, unsaved } = studio;
   // The player's own words. Read after hydration: the server can't know them.
-  const [lines, setLines] = useState<Rewrites>([]);
-  useEffect(() => setLines(readRewrites(clip)), [clip]);
+  const [lines, setLines] = useState<Rewrites>(embed?.drafts[0] ?? []);
+  useEffect(() => {
+    const saved = readRewrites(clip);
+    if (saved.some(Boolean)) setLines(saved);
+  }, [clip]);
   const scene = useMemo(() => rewrite(clip, lines), [clip, lines]);
   const changeLines = (next: Rewrites) => {
     setLines(next);
     saveRewrites(clip, next);
   };
   const { confirm, dialog } = useConfirm();
-  // After the scene itself, so the example never delays recording.
+  // After the scene itself, so the example never delays recording. Within a
+  // longer page it also waits to be asked for: many visitors only read on.
+  const [wanted, setWanted] = useState(!embed);
   const exampleSrc = useVideoFile(
-    studio.media ? clipAsset(clip, clip.sample) : null
+    studio.media && wanted ? clipAsset(clip, clip.sample) : null
   );
   useEffect(() => {
     if (example) void exampleRef.current?.play().catch(() => {});
-  }, [example]);
+  }, [example, exampleSrc]);
 
   useBlocker({
     enableBeforeUnload: () => unsaved,
-    shouldBlockFn: async () =>
+    // A link to another part of this page keeps the take.
+    shouldBlockFn: async ({ current, next }) =>
       unsaved &&
+      current.pathname !== next.pathname &&
       !(await confirm({
         title: m['dub.studio.leave_title'](),
         description: m['dub.studio.leave_description'](),
@@ -80,24 +98,76 @@ export function Studio({ clip }: { clip: Clip }) {
     () => ((exampleRef.current ?? videoRef.current)?.currentTime ?? 0) * 1000,
     []
   );
+  // The picture and the line to say have to be in view while recording.
+  const showStage = () =>
+    stageRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   const openMic = () => {
     setExample(false);
-    // Editing the script may have scrolled the picture away.
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    showStage();
     void studio.openMic();
   };
+  const record = () => {
+    showStage();
+    void studio.record();
+  };
   const performing = phase === 'countdown' || phase === 'recording';
+  const idle = phase === 'ready' || phase === 'loading';
+  // Picture and controls side by side, until the line needs the full width.
+  const beside = !!embed && !performing;
+  const draft = embed?.drafts.findIndex((d) => sameLines(d, lines)) ?? -1;
   const showPoster =
     phase === 'loading' || phase === 'ready' || phase === 'load-error';
 
+  const Title = embed ? 'h2' : 'h1';
+  const startButtons = (
+    <>
+      <Button
+        className={cn(BIG, 'flex-1')}
+        disabled={phase !== 'ready' || studio.opening}
+        onClick={openMic}
+      >
+        {studio.opening ? <Loader2 className="animate-spin" /> : <Mic />}
+        {embed ? m['landing.hero.cta']() : m['dub.studio.try_mic']()}
+      </Button>
+      <Button
+        variant="outline"
+        className={BIG}
+        disabled={wanted ? !exampleSrc && !example : !studio.media}
+        onClick={() => {
+          setWanted(true);
+          setExample((on) => !on);
+        }}
+      >
+        {example ? <X /> : <Play />}
+        {example ? m['dub.studio.close_example']() : m['dub.example.watch']()}
+      </Button>
+    </>
+  );
+  const script = <Script clip={clip} lines={lines} onChange={changeLines} />;
+
   return (
-    <div className="flex flex-col lg:min-h-[calc(100dvh-4rem)]">
+    <div
+      className={cn(
+        'flex flex-col',
+        beside
+          ? 'lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-[3vw] lg:px-[clamp(1.25rem,4vw,4.5rem)]'
+          : 'lg:min-h-[calc(100dvh-4rem)]'
+      )}
+    >
       <section
+        ref={stageRef}
         aria-label={m['dub.studio.stage']()}
-        className="page-x max-lg:px-0"
+        className={cn('scroll-mt-16', beside ? '' : 'page-x max-lg:px-0')}
       >
         {/* Sized by the window, so the page with your line stays in view. */}
-        <div className="border-foreground mx-auto overflow-hidden bg-[var(--band)] max-lg:border-y-3 lg:w-[min(100%,calc((100dvh-29rem)*16/9),70rem)] lg:min-w-[30rem] lg:border-3">
+        <div
+          className={cn(
+            'border-foreground mx-auto overflow-hidden bg-[var(--band)] max-lg:border-y-3 lg:border-3',
+            beside
+              ? 'lg:w-[min(54vw,calc((100dvh-24rem)*16/9))] lg:min-w-[28rem]'
+              : 'lg:w-[min(100%,calc((100dvh-29rem)*16/9),70rem)] lg:min-w-[30rem]'
+          )}
+        >
           <div className="relative aspect-video">
             <video
               ref={videoRef}
@@ -114,6 +184,7 @@ export function Studio({ clip }: { clip: Clip }) {
                 alt={clip.tagline}
                 width={1280}
                 height={720}
+                fetchPriority="high"
                 className="absolute inset-0 size-full"
               />
             )}
@@ -122,6 +193,7 @@ export function Studio({ clip }: { clip: Clip }) {
                 ref={exampleRef}
                 className="absolute inset-0 size-full"
                 src={exampleSrc}
+                poster={clipAsset(clip, clip.poster)}
                 controls
                 playsInline
                 onEnded={() => setExample(false)}
@@ -178,7 +250,7 @@ export function Studio({ clip }: { clip: Clip }) {
           aria-label={m['dub.studio.controls']()}
           className="mt-4 flex flex-1 flex-col"
         >
-          <h1 className="sr-only">{clip.title}</h1>
+          <Title className="sr-only">{clip.title}</Title>
           <CuePrompt clip={scene} mic={studio.mic} getMs={getMs}>
             <ActionBar>
               <Button
@@ -192,66 +264,85 @@ export function Studio({ clip }: { clip: Clip }) {
             </ActionBar>
           </CuePrompt>
         </section>
+      ) : embed ? (
+        <section
+          aria-label={m['dub.studio.controls']()}
+          className="flex min-w-0 flex-col gap-5 max-lg:px-5 max-lg:pt-4"
+        >
+          <Notice studio={studio} />
+          {phase === 'load-error' && <LoadError clip={clip} studio={studio} />}
+          {idle && (
+            <>
+              <p className="text-lg leading-snug text-pretty max-lg:order-1">
+                {embed.intro}
+              </p>
+              <ActionBar inline>{startButtons}</ActionBar>
+              <div className="max-lg:order-2">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4">
+                  <Title className="font-display text-2xl">{clip.title}</Title>
+                  {/* Gone once the player has written lines worth keeping. */}
+                  {draft >= 0 && (
+                    <button
+                      type="button"
+                      className="text-pen min-h-11 text-base font-bold underline underline-offset-4"
+                      onClick={() =>
+                        changeLines(
+                          embed.drafts[(draft + 1) % embed.drafts.length]
+                        )
+                      }
+                    >
+                      {m['dub.rewrite.again']()}
+                    </button>
+                  )}
+                </div>
+                {script}
+              </div>
+            </>
+          )}
+          {phase === 'mic' && (
+            <div>
+              <MicCheck clip={scene} studio={studio} onRecord={record} />
+            </div>
+          )}
+          {phase === 'review' && (
+            <>
+              <div>
+                <Title className="font-display text-3xl">{clip.title}</Title>
+                <ReviewNotes
+                  clip={clip}
+                  studio={studio}
+                  onRetake={openMic}
+                  inline
+                />
+              </div>
+              <div>
+                <Review studio={studio} />
+              </div>
+            </>
+          )}
+        </section>
       ) : (
         <section
           aria-label={m['dub.studio.controls']()}
           className="page-x grid flex-1 content-start gap-x-16 gap-y-8 pt-6 pb-12 lg:grid-cols-2 lg:pt-7"
         >
           <div className="min-w-0">
-            <h1 className="font-display text-4xl leading-none text-balance lg:text-5xl">
+            <Title className="font-display text-4xl leading-none text-balance lg:text-5xl">
               {clip.title}
-            </h1>
+            </Title>
             {phase !== 'review' && (
               <p className="mt-3 text-lg lg:text-xl">{clip.tagline}</p>
             )}
             <Notice studio={studio} />
             {phase === 'load-error' && (
-              <div role="alert" className="mt-5 border-2 p-5">
-                <p className="font-bold">{m['dub.studio.load_error']()}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Button className={BIG} onClick={studio.reload}>
-                    <RotateCcw />
-                    {m['dub.studio.retry_load']()}
-                  </Button>
-                  <Link
-                    href={`/play/${nextClip(clip.id).id}`}
-                    className={cn(buttonVariants({ variant: 'outline' }), BIG)}
-                  >
-                    {m['dub.studio.other_clip']()}
-                  </Link>
-                </div>
-              </div>
+              <LoadError clip={clip} studio={studio} />
             )}
-            {(phase === 'ready' || phase === 'loading') && (
+            {idle && (
               <>
                 <p className="mt-4 max-w-[34rem] text-base">
                   {m['dub.studio.solo_hint']()}
                 </p>
-                <ActionBar>
-                  <Button
-                    className={cn(BIG, 'flex-1')}
-                    disabled={phase !== 'ready' || studio.opening}
-                    onClick={openMic}
-                  >
-                    {studio.opening ? (
-                      <Loader2 className="animate-spin" />
-                    ) : (
-                      <Mic />
-                    )}
-                    {m['dub.studio.try_mic']()}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className={BIG}
-                    disabled={!exampleSrc}
-                    onClick={() => setExample((on) => !on)}
-                  >
-                    {example ? <X /> : <Play />}
-                    {example
-                      ? m['dub.studio.close_example']()
-                      : m['dub.example.watch']()}
-                  </Button>
-                </ActionBar>
+                <ActionBar>{startButtons}</ActionBar>
               </>
             )}
             {phase === 'review' && (
@@ -259,11 +350,11 @@ export function Studio({ clip }: { clip: Clip }) {
             )}
           </div>
           <div className="min-w-0">
-            {(phase === 'ready' || phase === 'loading') && (
-              <Script clip={clip} lines={lines} onChange={changeLines} />
-            )}
+            {idle && script}
 
-            {phase === 'mic' && <MicCheck clip={scene} studio={studio} />}
+            {phase === 'mic' && (
+              <MicCheck clip={scene} studio={studio} onRecord={record} />
+            )}
 
             {phase === 'review' && <Review studio={studio} />}
           </div>
@@ -274,8 +365,41 @@ export function Studio({ clip }: { clip: Clip }) {
   );
 }
 
+function LoadError({ clip, studio }: { clip: Clip; studio: Studio }) {
+  return (
+    <div role="alert" className="mt-5 border-2 p-5">
+      <p className="font-bold">{m['dub.studio.load_error']()}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button className={BIG} onClick={studio.reload}>
+          <RotateCcw />
+          {m['dub.studio.retry_load']()}
+        </Button>
+        <Link
+          href={`/play/${nextClip(clip.id).id}`}
+          className={cn(buttonVariants({ variant: 'outline' }), BIG)}
+        >
+          {m['dub.studio.other_clip']()}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 /** Pinned within thumb reach on phones, in the flow on larger screens. */
-function ActionBar({ children }: { children: React.ReactNode }) {
+function ActionBar({
+  inline = false,
+  children,
+}: {
+  /** In the flow on phones too, where more page follows. */
+  inline?: boolean;
+  children: React.ReactNode;
+}) {
+  if (inline)
+    return (
+      <div className="flex gap-2 max-sm:*:px-2.5 max-sm:*:text-[0.95rem]">
+        {children}
+      </div>
+    );
   return (
     <div className="bg-background fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:*:px-2.5 max-sm:*:text-[0.95rem] lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0">
       {children}
@@ -295,7 +419,15 @@ function Notice({ studio }: { studio: Studio }) {
   );
 }
 
-function MicCheck({ clip, studio }: { clip: Clip; studio: Studio }) {
+function MicCheck({
+  clip,
+  studio,
+  onRecord,
+}: {
+  clip: Clip;
+  studio: Studio;
+  onRecord: () => void;
+}) {
   const { step, heard } = useMicLevel(studio.mic);
   // Never lock out someone whose mic is merely quiet.
   const [waited, setWaited] = useState(false);
@@ -328,7 +460,7 @@ function MicCheck({ clip, studio }: { clip: Clip; studio: Studio }) {
         <Button
           className={cn(BIG, 'flex-1')}
           disabled={!heard && !waited && !studio.take}
-          onClick={studio.record}
+          onClick={onRecord}
         >
           <Mic />
           {m['dub.studio.start']()}
@@ -422,10 +554,12 @@ function ReviewNotes({
   clip,
   studio,
   onRetake,
+  inline,
 }: {
   clip: Clip;
   studio: Studio;
   onRetake: () => void;
+  inline?: boolean;
 }) {
   const working = studio.exporting === 'working';
   return (
@@ -435,27 +569,29 @@ function ReviewNotes({
           {m['dub.studio.quiet_take']()}
         </p>
       )}
-      <ActionBar>
-        <Button
-          className={cn(BIG, 'flex-1')}
-          disabled={working}
-          onClick={studio.download}
-        >
-          {working ? <Loader2 className="animate-spin" /> : <Download />}
-          {working ? m['dub.studio.exporting']() : m['dub.studio.download']()}
-        </Button>
-        {studio.shareable && (
+      <div className={inline ? 'mt-4' : undefined}>
+        <ActionBar inline={inline}>
           <Button
-            variant="outline"
-            className={BIG}
+            className={cn(BIG, 'flex-1')}
             disabled={working}
-            onClick={studio.share}
+            onClick={studio.download}
           >
-            <Share2 />
-            {m['dub.studio.share']()}
+            {working ? <Loader2 className="animate-spin" /> : <Download />}
+            {working ? m['dub.studio.exporting']() : m['dub.studio.download']()}
           </Button>
-        )}
-      </ActionBar>
+          {studio.shareable && (
+            <Button
+              variant="outline"
+              className={BIG}
+              disabled={working}
+              onClick={studio.share}
+            >
+              <Share2 />
+              {m['dub.studio.share']()}
+            </Button>
+          )}
+        </ActionBar>
+      </div>
       <div className="mt-6 flex flex-wrap gap-2">
         <Button
           variant="outline"

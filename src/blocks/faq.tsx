@@ -10,26 +10,17 @@ import {
 
 export const HOME_FAQ = [
   'dub_night',
-  'free',
   'solo',
   'need',
   'friend',
   'online_rooms',
   'length',
   'script',
-  'phone',
   'voice',
   'download',
   'no_steam',
-  'affiliation',
 ] as const;
-export const COMPARE_FAQ = [
-  'original_free',
-  'together',
-  'phone',
-  'voice',
-  'original_clips',
-] as const;
+export const COMPARE_FAQ = ['together', 'voice', 'original_clips'] as const;
 
 type FaqKey = (typeof HOME_FAQ)[number] | (typeof COMPARE_FAQ)[number];
 

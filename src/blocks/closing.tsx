@@ -1,5 +1,3 @@
-import { DEFAULT_CLIP } from '@/features/dubbing/clips';
-
 import { Link } from '@/core/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
@@ -14,10 +12,7 @@ export function Closing() {
       <p className="font-display mt-2 text-[clamp(2.2rem,7.4vw,6.6rem)] leading-none">
         {m['dub.closing.direction']()}
       </p>
-      <Link
-        href={`/play/${DEFAULT_CLIP.id}`}
-        className={cn(buttonVariants(), BIG, 'mt-10')}
-      >
+      <Link href="/#play" className={cn(buttonVariants(), BIG, 'mt-10')}>
         {m['dub.studio.start']()}
       </Link>
       <p className="mt-20 text-right text-lg">{m['dub.closing.end']()}</p>

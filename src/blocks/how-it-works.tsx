@@ -1,8 +1,5 @@
-import { DEFAULT_CLIP } from '@/features/dubbing/clips';
-
 import { tDynamic } from '@/core/i18n/dynamic';
 import { m } from '@/paraglide/messages.js';
-import { ExamplePlayer } from '@/blocks/dubbing/example-player';
 import { TITLE } from '@/components/page-shell';
 import { PenNote } from '@/components/pen';
 
@@ -36,9 +33,6 @@ export function HowItWorks() {
           </li>
         ))}
       </ol>
-      <div className="mt-8 max-w-[64rem] lg:mx-auto">
-        <ExamplePlayer clip={DEFAULT_CLIP} />
-      </div>
     </section>
   );
 }
