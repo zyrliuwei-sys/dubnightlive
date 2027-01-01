@@ -38,6 +38,7 @@ import { Ads } from '@/components/analytics/ads';
 import { GoogleAnalytics } from '@/components/analytics/google-analytics';
 import { OperationsTracker } from '@/components/analytics/operations-tracker';
 import { Plausible } from '@/components/analytics/plausible';
+import { Pvuv } from '@/components/analytics/pvuv';
 import { CustomerService } from '@/components/customer-service';
 import { GoogleOneTap } from '@/components/google-one-tap';
 import { BIG, PageShell } from '@/components/page-shell';
@@ -194,6 +195,8 @@ function RootComponent() {
             src={analytics.plausibleSrc || undefined}
           />
         ) : null}
+        {/* Sets cookies, so it waits for consent when the banner is on. */}
+        {!consentEnabled || consent === 'accepted' ? <Pvuv /> : null}
         {analytics?.adsenseCode ? (
           <Ads code={analytics.adsenseCode} loadScript={adsAllowed} />
         ) : null}

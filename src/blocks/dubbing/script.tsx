@@ -18,7 +18,8 @@ export function Script({
 }: {
   clip: Clip;
   lines: Rewrites;
-  onChange: (lines: Rewrites) => void;
+  /** Leave out to show the lines as they are. */
+  onChange?: (lines: Rewrites) => void;
 }) {
   return (
     <ol className="space-y-4">
@@ -28,10 +29,12 @@ export function Script({
           cue={cue}
           role={clip.roles[cue.role]}
           value={lines[i] ?? ''}
-          onChange={(text) =>
-            onChange(
-              clip.cues.map((_, n) => (n === i ? text : (lines[n] ?? '')))
-            )
+          onChange={
+            onChange &&
+            ((text) =>
+              onChange(
+                clip.cues.map((_, n) => (n === i ? text : (lines[n] ?? '')))
+              ))
           }
         />
       ))}
@@ -48,7 +51,7 @@ function ScriptLine({
   cue: Cue;
   role: string;
   value: string;
-  onChange: (text: string) => void;
+  onChange?: (text: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const editing = open || !!value;
@@ -60,7 +63,12 @@ function ScriptLine({
         <p className="text-xl leading-snug font-bold tracking-[-0.03em]">
           {value ? <Struck>{cue.text}</Struck> : cue.text}
         </p>
-        {editing && (
+        {!onChange && value && (
+          <p className="pen text-pen mt-1 text-[2.2rem] leading-[0.85]">
+            {value}
+          </p>
+        )}
+        {onChange && editing && (
           <textarea
             rows={1}
             value={value}
@@ -81,28 +89,30 @@ function ScriptLine({
           />
         )}
       </div>
-      <Button
-        variant="ghost"
-        size="icon"
-        className={cn('size-11 rounded-none', !editing && 'text-pen')}
-        aria-label={
-          editing
-            ? m['dub.rewrite.undo']({ line: cue.text })
-            : m['dub.rewrite.start']({ line: cue.text })
-        }
-        // Keep focus in the field, so closing it doesn't race its blur.
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={() => {
-          onChange('');
-          setOpen(!editing);
-        }}
-      >
-        {editing ? (
-          <Undo2 className="size-5" />
-        ) : (
-          <PenLine className="size-5" />
-        )}
-      </Button>
+      {onChange && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn('size-11 rounded-none', !editing && 'text-pen')}
+          aria-label={
+            editing
+              ? m['dub.rewrite.undo']({ line: cue.text })
+              : m['dub.rewrite.start']({ line: cue.text })
+          }
+          // Keep focus in the field, so closing it doesn't race its blur.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            onChange('');
+            setOpen(!editing);
+          }}
+        >
+          {editing ? (
+            <Undo2 className="size-5" />
+          ) : (
+            <PenLine className="size-5" />
+          )}
+        </Button>
+      )}
     </li>
   );
 }

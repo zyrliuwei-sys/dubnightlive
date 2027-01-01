@@ -4,6 +4,9 @@ export interface MixInput {
   /** Already aligned to the clip (see alignTake). */
   voice: Float32Array<ArrayBuffer>;
   backing: AudioBuffer;
+  /** The other person's recording, in a remote duet. */
+  partner?: AudioBuffer | null;
+  partnerLevel?: number;
   voiceLevel: number;
   backingLevel: number;
   durationMs: number;
@@ -19,14 +22,16 @@ export function voiceToBuffer(voice: Float32Array<ArrayBuffer>): AudioBuffer {
   return buffer;
 }
 
-/** One voice plus one backing track, exactly as long as the clip. */
+/** The voices plus one backing track, exactly as long as the clip. */
 export async function renderMix(input: MixInput): Promise<AudioBuffer> {
   const length = Math.round((input.durationMs / 1000) * SAMPLE_RATE);
   const context = new OfflineAudioContext(2, length, SAMPLE_RATE);
   for (const [buffer, level] of [
     [voiceToBuffer(input.voice), input.voiceLevel],
     [input.backing, input.backingLevel],
+    [input.partner, input.partnerLevel ?? 1],
   ] as const) {
+    if (!buffer) continue;
     const source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = buffer;

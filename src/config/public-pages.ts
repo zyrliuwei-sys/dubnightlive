@@ -18,6 +18,12 @@ export const PUBLIC_PAGES: {
     description: clip.tagline,
   })),
   {
+    path: '/your-video',
+    title: 'Dub your own video',
+    description:
+      'Record a voice-over for a video of up to 2 minutes, without uploading it',
+  },
+  {
     path: '/dub-night-live',
     title: 'Dub Night Live alternative',
     description:
@@ -31,7 +37,7 @@ export const PUBLIC_PAGES: {
   {
     path: '/privacy-policy',
     title: 'Privacy Policy',
-    description: 'Recordings stay on the device',
+    description: 'What stays on the device and what an invite uploads',
   },
   {
     path: '/terms-of-service',

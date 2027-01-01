@@ -1,4 +1,4 @@
-import { CLIPS, type Clip } from '@/features/dubbing/clips';
+import { nextClip, type Clip } from '@/features/dubbing/clips';
 
 import { tDynamic } from '@/core/i18n/dynamic';
 import { m } from '@/paraglide/messages.js';
@@ -6,6 +6,13 @@ import { TITLE } from '@/components/page-shell';
 
 import { ClipRow } from './clip-row';
 import { RoleBadge } from './role-badge';
+
+/** The next few scenes, in the same order as "Play Another". */
+function following(clip: Clip) {
+  const first = nextClip(clip.id);
+  const second = nextClip(first.id);
+  return [first, second, nextClip(second.id)];
+}
 
 /** What the scene is about, how to play each role, and where to go next. */
 export function SceneNotes({ clip }: { clip: Clip }) {
@@ -34,7 +41,7 @@ export function SceneNotes({ clip }: { clip: Clip }) {
         </h2>
       </div>
       <ul>
-        {CLIPS.filter((other) => other.id !== clip.id).map((other) => (
+        {following(clip).map((other) => (
           <li key={other.id}>
             <ClipRow clip={other} />
           </li>

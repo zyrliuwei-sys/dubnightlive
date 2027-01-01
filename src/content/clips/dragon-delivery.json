@@ -1,0 +1,44 @@
+{
+  "id": "dragon-delivery",
+  "version": 1,
+  "title": "Dragon Delivery",
+  "tagline": "One knight, slightly dented. Somebody has to sign.",
+  "themes": ["animals"],
+  "durationMs": 14000,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": {
+    "A": "Courier",
+    "B": "Dragon"
+  },
+  "cues": [
+    {
+      "role": "A",
+      "inMs": 1000,
+      "outMs": 3200,
+      "text": "Sign here for your knight."
+    },
+    {
+      "role": "B",
+      "inMs": 3900,
+      "outMs": 6200,
+      "text": "I ordered the princess."
+    },
+    {
+      "role": "A",
+      "inMs": 7050,
+      "outMs": 9150,
+      "text": "She left you one star."
+    },
+    {
+      "role": "B",
+      "inMs": 9850,
+      "outMs": 12550,
+      "text": "I was having a bad day!"
+    }
+  ]
+}

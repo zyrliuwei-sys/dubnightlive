@@ -7,7 +7,7 @@ import {
 } from 'react';
 
 import type { Clip } from './clips';
-import { canShareFile, exportMp4, saveFile } from './exporter';
+import { canShareFile, encodeVoice, exportMp4, saveFile } from './exporter';
 import {
   canRecord,
   loadClipMedia,
@@ -76,14 +76,25 @@ function trackVideoZero(video: HTMLVideoElement) {
   };
 }
 
+export interface StudioOptions {
+  /** Where picture and sound come from. Defaults to the clip's own files. */
+  load?: (signal: AbortSignal) => Promise<ClipMedia>;
+  /** The other person's recording, already as long as the clip. */
+  partner?: AudioBuffer | null;
+  /** Starting volume of the backing track. */
+  backing?: number;
+}
+
 /**
- * The whole solo flow for one clip: load, mic check, countdown, record,
- * review, export. Everything stays in this tab; nothing is uploaded.
+ * The whole flow for one clip: load, mic check, countdown, record, review,
+ * export. Everything stays in this tab; encodeTake() is the only way out, and
+ * only the invite buttons call it. Keep `load` and `partner` stable.
  * Mount with key={clip.id} so switching clips starts from a clean slate.
  */
 export function useStudio(
   clip: Clip,
-  videoRef: RefObject<HTMLVideoElement | null>
+  videoRef: RefObject<HTMLVideoElement | null>,
+  { load, partner = null, backing = 0.7 }: StudioOptions = {}
 ) {
   const [phase, setPhaseState] = useState<StudioPhase>('loading');
   const phaseRef = useRef<StudioPhase>('loading');
@@ -98,7 +109,7 @@ export function useStudio(
   const [opening, setOpening] = useState(false);
   const [count, setCount] = useState(COUNT_FROM);
   const [take, setTake] = useState<Take | null>(null);
-  const [levels, setLevels] = useState({ voice: 1, backing: 0.7 });
+  const [levels, setLevels] = useState({ voice: 1, backing, partner: 1 });
   const [syncMs, setSyncState] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [exporting, setExporting] = useState<ExportState>('idle');
@@ -122,7 +133,7 @@ export function useStudio(
     const controller = new AbortController();
     let loaded: ClipMedia | null = null;
     setPhase('loading');
-    loadClipMedia(clip, controller.signal).then(
+    (load ?? ((signal) => loadClipMedia(clip, signal)))(controller.signal).then(
       (result) => {
         if (controller.signal.aborted) return releaseClipMedia(result);
         loaded = result;
@@ -146,7 +157,7 @@ export function useStudio(
       if (loaded) releaseClipMedia(loaded);
       setMedia(null);
     };
-  }, [clip, attempt, closeMic, setPhase]);
+  }, [clip, load, attempt, closeMic, setPhase]);
 
   /** Must first be called from a tap: that is what unlocks sound. */
   const ensurePlayer = useCallback(() => {
@@ -154,11 +165,16 @@ export function useStudio(
     if (!video || !media) return null;
     context.current ??= new AudioContext({ latencyHint: 'interactive' });
     if (!player.current) {
-      player.current = new SyncPlayer(video, context.current, media.backing);
+      player.current = new SyncPlayer(
+        video,
+        context.current,
+        media.backing,
+        partner
+      );
     }
     void context.current.resume();
     return { player: player.current, context: context.current, video };
-  }, [media, videoRef]);
+  }, [media, partner, videoRef]);
 
   /** Back to the last good state: the previous take if there is one. */
   const abandon = useCallback(
@@ -230,7 +246,7 @@ export function useStudio(
     }
     try {
       ready.player.setVoice(null);
-      ready.player.setLevels({ voice: 0, backing: levels.backing });
+      ready.player.setLevels({ ...levels, voice: 0 });
       const startedAt = await input.start();
       if (stale()) return;
       const ended = new Promise<void>((resolve) => {
@@ -267,7 +283,7 @@ export function useStudio(
       console.error('Recording failed', error);
       abandon('take-failed');
     }
-  }, [abandon, closeMic, ensurePlayer, levels.backing, setPhase]);
+  }, [abandon, closeMic, ensurePlayer, levels, setPhase]);
 
   const aligned = useCallback(
     (source: Take) =>
@@ -285,7 +301,8 @@ export function useStudio(
       player.current?.setVoice(voiceToBuffer(aligned(take)));
   }, [aligned, phase, take]);
   useEffect(() => {
-    if (phase === 'review') player.current?.setLevels(levels);
+    if (phase === 'review' || phase === 'ready')
+      player.current?.setLevels(levels);
   }, [levels, phase]);
 
   const togglePlay = useCallback(async () => {
@@ -295,32 +312,42 @@ export function useStudio(
       ready.player.pause();
       return setPlaying(false);
     }
+    ready.player.setLevels(levels);
     ready.player.onEnded = () => setPlaying(false);
     setPlaying(true);
     await ready.player.play().catch(() => setPlaying(false));
-  }, [ensurePlayer, playing]);
+  }, [ensurePlayer, levels, playing]);
 
-  const seek = useCallback((ms: number) => player.current?.seek(ms), []);
+  const seek = useCallback(
+    (ms: number) => {
+      // Before the first tap on Play there is only the video to move.
+      if (player.current) player.current.seek(ms);
+      else if (videoRef.current) videoRef.current.currentTime = ms / 1000;
+    },
+    [videoRef]
+  );
 
   const makeMix = useCallback(
     (source: Take) =>
       renderMix({
         voice: aligned(source),
         backing: media!.backing,
+        partner,
+        partnerLevel: levels.partner,
         voiceLevel: levels.voice,
         backingLevel: levels.backing,
         durationMs: clip.durationMs,
       }),
-    [aligned, clip.durationMs, levels, media]
+    [aligned, clip.durationMs, levels, media, partner]
   );
 
   const makeFile = useCallback(async () => {
     if (!take || !media) return null;
-    const key = [take.id, syncMs, levels.voice, levels.backing].join(':');
+    const key = [take.id, syncMs, ...Object.values(levels)].join(':');
     if (exported.current?.key === key) return exported.current.file;
     setExporting('working');
     try {
-      const blob = await exportMp4(media.videoBytes, await makeMix(take));
+      const blob = await exportMp4(media.video, await makeMix(take));
       const file = new File([blob], `${clip.id}-dub.mp4`, {
         type: 'video/mp4',
       });
@@ -361,6 +388,15 @@ export function useStudio(
     setSaved(true);
   }, [clip.id, makeMix, take]);
 
+  /** This voice alone, in place and at its chosen volume, ready to send. */
+  const encodeTake = useCallback(async () => {
+    if (!take) throw new Error('Nothing recorded yet');
+    const voice = aligned(take);
+    for (let i = 0; i < voice.length; i++)
+      voice[i] = Math.max(-1, Math.min(1, voice[i] * levels.voice));
+    return encodeVoice(voiceToBuffer(voice));
+  }, [aligned, levels.voice, take]);
+
   // Same file type as the real export, so the button only shows if it works.
   const [shareable, setShareable] = useState(false);
   useEffect(() => {
@@ -395,6 +431,9 @@ export function useStudio(
     download,
     share,
     downloadAudio,
+    encodeTake,
+    /** The take is safe somewhere else, so leaving loses nothing. */
+    markSaved: () => setSaved(true),
   };
 }
 export type Studio = ReturnType<typeof useStudio>;

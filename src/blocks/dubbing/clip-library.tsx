@@ -7,15 +7,19 @@ import {
 } from '@/features/dubbing/clips';
 
 import { tDynamic } from '@/core/i18n/dynamic';
+import { Link } from '@/core/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
-import { TITLE } from '@/components/page-shell';
+import { BIG, TITLE } from '@/components/page-shell';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 import { ClipRow } from './clip-row';
 
 const LENGTHS = ['any', 'short', 'long'] as const;
 type Filter = { theme: ClipTheme | 'all'; length: (typeof LENGTHS)[number] };
 const STORE = 'clip-filter';
+/** The rest waits behind a button: every row is most of a screen tall. */
+const FIRST_ROWS = 6;
 const SHORT_MS = 14000;
 const themes = CLIP_THEMES.filter((t) =>
   CLIPS.some((clip) => clip.themes.includes(t))
@@ -27,6 +31,7 @@ const matches = (clip: Clip, f: Filter) =>
 
 export function ClipLibrary() {
   const [filter, setFilter] = useState<Filter>({ theme: 'all', length: 'any' });
+  const [all, setAll] = useState(false);
   // Restored after hydration, so coming back from a clip keeps the filter.
   useEffect(() => {
     try {
@@ -86,12 +91,38 @@ export function ClipLibrary() {
         )}
       </div>
       <ul>
-        {shown.map((clip) => (
-          <li key={clip.id}>
+        {shown.map((clip, i) => (
+          // Hidden rather than left out, so every scene stays linked.
+          <li key={clip.id} hidden={!all && i >= FIRST_ROWS}>
             <ClipRow clip={clip} />
           </li>
         ))}
       </ul>
+      {!all && shown.length > FIRST_ROWS && (
+        <div className="page-x border-foreground border-t-2 py-8">
+          <Button
+            variant="outline"
+            className={cn(BIG, 'w-full sm:w-auto')}
+            onClick={() => setAll(true)}
+          >
+            {m['dub.clips.show_all']({ count: shown.length })}
+          </Button>
+        </div>
+      )}
+      <div className="page-x border-foreground border-t-2 py-10 lg:py-12">
+        <h3 className="font-display text-3xl leading-none text-balance sm:text-4xl">
+          {m['dub.clips.own_title']()}
+        </h3>
+        <p className="mt-4 max-w-[36rem] text-lg">
+          {m['dub.clips.own_body']()}
+        </p>
+        <Link
+          href="/your-video"
+          className={cn(buttonVariants({ variant: 'outline' }), BIG, 'mt-6')}
+        >
+          {m['dub.clips.own_cta']()}
+        </Link>
+      </div>
     </section>
   );
 }

@@ -1,0 +1,44 @@
+{
+  "id": "pigeon-elevator",
+  "version": 1,
+  "title": "Going Up",
+  "tagline": "Thirty-eight floors with somebody who could simply fly.",
+  "themes": ["office", "animals"],
+  "durationMs": 13500,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": {
+    "A": "Accountant",
+    "B": "Pigeon"
+  },
+  "cues": [
+    {
+      "role": "A",
+      "inMs": 1000,
+      "outMs": 3200,
+      "text": "Which floor are you going to?"
+    },
+    {
+      "role": "B",
+      "inMs": 3900,
+      "outMs": 6200,
+      "text": "The roof. Obviously."
+    },
+    {
+      "role": "A",
+      "inMs": 7050,
+      "outMs": 8850,
+      "text": "But you can fly."
+    },
+    {
+      "role": "B",
+      "inMs": 9550,
+      "outMs": 12150,
+      "text": "It is my day off."
+    }
+  ]
+}

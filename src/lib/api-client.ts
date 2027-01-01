@@ -27,7 +27,10 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     ...init,
     headers: {
-      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+      // The browser sets the type itself for forms: it includes the boundary.
+      ...(init?.body && !(init.body instanceof FormData)
+        ? { 'Content-Type': 'application/json' }
+        : {}),
       ...init?.headers,
     },
   });
@@ -47,6 +50,17 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const apiGet = <T>(url: string, init?: RequestInit) =>
   request<T>(url, init);
+
+export const apiPostForm = <T = void>(url: string, body: FormData) =>
+  request<T>(url, { method: 'POST', body });
+
+/** Binary resources. Errors still arrive as the JSON envelope. */
+export async function apiGetBytes(url: string): Promise<ArrayBuffer> {
+  const response = await fetch(url, { cache: 'no-store' });
+  if (response.ok) return response.arrayBuffer();
+  const json = await response.json().catch(() => null);
+  throw new ApiError(-1, json?.message || 'Request failed');
+}
 
 /** Plain-text resources such as sitemap XML and ownership verification files. */
 export async function apiGetText(url: string) {

@@ -1,0 +1,44 @@
+{
+  "id": "vampire-dentist",
+  "version": 1,
+  "title": "Open Wide",
+  "tagline": "A checkup for teeth that have seen a few centuries.",
+  "themes": ["everyday", "mystery"],
+  "durationMs": 14000,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": {
+    "A": "Dentist",
+    "B": "Vampire"
+  },
+  "cues": [
+    {
+      "role": "A",
+      "inMs": 1000,
+      "outMs": 3100,
+      "text": "When was your last visit?"
+    },
+    {
+      "role": "B",
+      "inMs": 3800,
+      "outMs": 6100,
+      "text": "Fourteen ninety-two."
+    },
+    {
+      "role": "A",
+      "inMs": 6950,
+      "outMs": 9250,
+      "text": "And have you been flossing?"
+    },
+    {
+      "role": "B",
+      "inMs": 9950,
+      "outMs": 12650,
+      "text": "Only between villages."
+    }
+  ]
+}

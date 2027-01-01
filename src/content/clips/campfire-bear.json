@@ -1,0 +1,44 @@
+{
+  "id": "campfire-bear",
+  "version": 1,
+  "title": "The Bear Behind You",
+  "tagline": "Every good ghost story needs a fact-checker.",
+  "themes": ["mystery", "animals"],
+  "durationMs": 14500,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": {
+    "A": "Camper",
+    "B": "Bear"
+  },
+  "cues": [
+    {
+      "role": "A",
+      "inMs": 1000,
+      "outMs": 3500,
+      "text": "And then the bear appeared!"
+    },
+    {
+      "role": "B",
+      "inMs": 4200,
+      "outMs": 6100,
+      "text": "Was he handsome?"
+    },
+    {
+      "role": "A",
+      "inMs": 6950,
+      "outMs": 9450,
+      "text": "He ate all our marshmallows!"
+    },
+    {
+      "role": "B",
+      "inMs": 10150,
+      "outMs": 13050,
+      "text": "You cannot prove that."
+    }
+  ]
+}

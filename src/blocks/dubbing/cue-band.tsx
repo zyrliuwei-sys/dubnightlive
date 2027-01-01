@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { Clip } from '@/features/dubbing/clips';
+import type { Clip, RoleId } from '@/features/dubbing/clips';
 
 const PX_PER_MS = 0.16;
 const HEIGHT = 56;
@@ -9,7 +9,16 @@ const HEIGHT = 56;
  * stretched to last exactly as long as it should be spoken, and you say the
  * words as they cross the bar.
  */
-export function CueBand({ clip, getMs }: { clip: Clip; getMs: () => number }) {
+export function CueBand({
+  clip,
+  getMs,
+  mine,
+}: {
+  clip: Clip;
+  getMs: () => number;
+  /** Fades the lines that somebody else says. */
+  mine?: RoleId | null;
+}) {
   const strip = useRef<HTMLDivElement>(null);
   const read = useRef(getMs);
   read.current = getMs;
@@ -43,7 +52,10 @@ export function CueBand({ clip, getMs }: { clip: Clip; getMs: () => number }) {
               width={width}
               height={HEIGHT}
               className="absolute top-0"
-              style={{ left: cue.inMs * PX_PER_MS }}
+              style={{
+                left: cue.inMs * PX_PER_MS,
+                opacity: mine && cue.role !== mine ? 0.4 : undefined,
+              }}
             >
               <rect
                 y={8}

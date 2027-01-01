@@ -1,0 +1,44 @@
+{
+  "id": "fridge-heatwave",
+  "version": 1,
+  "title": "Who Left It Open?",
+  "tagline": "It is getting warm in here, and somebody has a snack.",
+  "themes": ["animals", "everyday"],
+  "durationMs": 14000,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": {
+    "A": "Penguin",
+    "B": "Polar Bear"
+  },
+  "cues": [
+    {
+      "role": "A",
+      "inMs": 1000,
+      "outMs": 3200,
+      "text": "Is it getting hot in here?"
+    },
+    {
+      "role": "B",
+      "inMs": 3900,
+      "outMs": 6400,
+      "text": "We live in a fridge, Gary."
+    },
+    {
+      "role": "A",
+      "inMs": 7250,
+      "outMs": 9550,
+      "text": "Then who left the door open?"
+    },
+    {
+      "role": "B",
+      "inMs": 10250,
+      "outMs": 12950,
+      "text": "I needed a little snack."
+    }
+  ]
+}

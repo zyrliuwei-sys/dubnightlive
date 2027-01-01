@@ -46,6 +46,20 @@ exports, permission codes, and behavior that changes for end users.
 
 ---
 
+## 2027-01-01: Remote duets (new `duet` table)
+
+`/play/<scene>` can invite a friend by link. The two voice tracks live in R2
+under `duets/`, the rest in the new `duet` table. Without the `BUCKET` binding
+or the table, creating an invite fails with a message and nothing else breaks.
+
+- [ ] Copy the `duet` table into `schema.ts`, then `pnpm db:push` (dev) or
+      `pnpm db:generate` + `pnpm db:migrate` (production, review first).
+- [ ] Bind an R2 bucket as `BUCKET` in `wrangler.jsonc`.
+- [ ] Add a lifecycle rule as a backstop to the cleanup in the code:
+      `npx wrangler r2 bucket lifecycle add <bucket> duets duets/ --expire-days 8`.
+- [ ] `ClipMedia.videoBytes` is now `video: Blob`, and `exportMp4()` takes a
+      Blob.
+
 ## 2027-01-01: IndexNow submissions on Cloudflare Workers
 
 Every IndexNow submission from a Workers deployment failed with "Network error

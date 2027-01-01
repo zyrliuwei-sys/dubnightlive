@@ -15,6 +15,7 @@ export function Footer() {
       title: m['landing.footer.play'](),
       links: [
         { label: m['landing.footer.clips'](), href: '/#clips' },
+        { label: m['landing.footer.own'](), href: '/your-video' },
         { label: m['landing.footer.how'](), href: '/#how-it-works' },
         { label: m['landing.footer.mic_test'](), href: '/mic-test' },
       ],

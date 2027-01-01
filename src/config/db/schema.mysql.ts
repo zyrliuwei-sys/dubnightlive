@@ -705,3 +705,25 @@ export const operationsExperiment = table(
 
 export type AnalyticsVisitor = typeof analyticsVisitor.$inferSelect;
 export type OperationsExperiment = typeof operationsExperiment.$inferSelect;
+
+// ─── Remote duets ────────────────────────────────────────────────────────────
+// One scene voiced by two people in different places. The recordings are R2
+// objects under unguessable keys; both are removed after `expires_at`.
+export const duet = table(
+  'duet',
+  {
+    id: varchar191('id').primaryKey(), // random, doubles as the invite link
+    clipId: varchar191('clip_id').notNull(),
+    clipVersion: int('clip_version').notNull(),
+    role: varchar('role', { length: 1 }).notNull(), // the role the inviter recorded: A | B
+    lines: text('lines').notNull(), // JSON: rewritten script lines
+    ownerHash: varchar191('owner_hash').notNull(),
+    voiceKey: varchar191('voice_key').notNull(),
+    replyKey: varchar191('reply_key'), // null until the friend has answered
+    createdAt: timestamp('created_at').notNull(),
+    expiresAt: timestamp('expires_at').notNull(),
+  },
+  (t) => [index('idx_duet_expires').on(t.expiresAt)]
+);
+
+export type Duet = typeof duet.$inferSelect;

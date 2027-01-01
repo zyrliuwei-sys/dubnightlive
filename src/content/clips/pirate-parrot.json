@@ -1,0 +1,44 @@
+{
+  "id": "pirate-parrot",
+  "version": 1,
+  "title": "Recalculating",
+  "tagline": "A treasure map, a skull rock and the world's worst navigator.",
+  "themes": ["animals", "mystery"],
+  "durationMs": 14500,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": {
+    "A": "Pirate",
+    "B": "Parrot"
+  },
+  "cues": [
+    {
+      "role": "A",
+      "inMs": 1000,
+      "outMs": 3300,
+      "text": "Where is me treasure, bird?"
+    },
+    {
+      "role": "B",
+      "inMs": 4000,
+      "outMs": 6700,
+      "text": "In two hundred feet, dig."
+    },
+    {
+      "role": "A",
+      "inMs": 7550,
+      "outMs": 9650,
+      "text": "You said that yesterday!"
+    },
+    {
+      "role": "B",
+      "inMs": 10350,
+      "outMs": 13050,
+      "text": "Recalculating."
+    }
+  ]
+}

@@ -7,6 +7,7 @@ export class SyncPlayer {
   onEnded: (() => void) | null = null;
   private readonly voiceGain: GainNode;
   private readonly backingGain: GainNode;
+  private readonly partnerGain: GainNode;
   private voice: AudioBuffer | null = null;
   private nodes: AudioBufferSourceNode[] = [];
   private wanted = false;
@@ -15,12 +16,16 @@ export class SyncPlayer {
   constructor(
     private readonly video: HTMLVideoElement,
     private readonly context: AudioContext,
-    private readonly backing: AudioBuffer
+    private readonly backing: AudioBuffer,
+    /** The other person's finished recording, in a remote duet. */
+    private readonly partner: AudioBuffer | null = null
   ) {
     this.voiceGain = context.createGain();
     this.backingGain = context.createGain();
+    this.partnerGain = context.createGain();
     this.voiceGain.connect(context.destination);
     this.backingGain.connect(context.destination);
+    this.partnerGain.connect(context.destination);
     const { signal } = this.abort;
     video.addEventListener('playing', () => this.cue(), { signal });
     video.addEventListener('waiting', () => this.silence(), { signal });
@@ -41,10 +46,11 @@ export class SyncPlayer {
     if (this.nodes.length) this.cue();
   }
 
-  setLevels(levels: { voice: number; backing: number }) {
+  setLevels(levels: { voice: number; backing: number; partner: number }) {
     const now = this.context.currentTime;
     this.voiceGain.gain.setTargetAtTime(levels.voice, now, 0.02);
     this.backingGain.gain.setTargetAtTime(levels.backing, now, 0.02);
+    this.partnerGain.gain.setTargetAtTime(levels.partner, now, 0.02);
   }
 
   async play(fromMs?: number) {
@@ -72,6 +78,7 @@ export class SyncPlayer {
     this.pause();
     this.voiceGain.disconnect();
     this.backingGain.disconnect();
+    this.partnerGain.disconnect();
   }
 
   private silence() {
@@ -89,6 +96,7 @@ export class SyncPlayer {
     for (const [buffer, gain] of [
       [this.backing, this.backingGain],
       [this.voice, this.voiceGain],
+      [this.partner, this.partnerGain],
     ] as const) {
       if (!buffer || offset >= buffer.duration) continue;
       const node = this.context.createBufferSource();

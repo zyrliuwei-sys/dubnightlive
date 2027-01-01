@@ -1,0 +1,44 @@
+{
+  "id": "fish-therapy",
+  "version": 1,
+  "title": "Three-Second Therapy",
+  "tagline": "A goldfish opens up. Then opens up again.",
+  "themes": ["animals"],
+  "durationMs": 14500,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": {
+    "A": "Goldfish",
+    "B": "Therapist"
+  },
+  "cues": [
+    {
+      "role": "A",
+      "inMs": 1000,
+      "outMs": 3400,
+      "text": "Doctor, I forget everything."
+    },
+    {
+      "role": "B",
+      "inMs": 4100,
+      "outMs": 6500,
+      "text": "How long has this gone on?"
+    },
+    {
+      "role": "A",
+      "inMs": 7350,
+      "outMs": 9750,
+      "text": "How long has what gone on?"
+    },
+    {
+      "role": "B",
+      "inMs": 10450,
+      "outMs": 13250,
+      "text": "That will be ninety dollars."
+    }
+  ]
+}

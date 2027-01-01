@@ -3,9 +3,10 @@ import { clipAsset, type Clip } from './clips';
 export const SAMPLE_RATE = 48000;
 
 export interface ClipMedia {
-  videoBytes: ArrayBuffer;
-  /** Object URL for videoBytes. Revoke with releaseClipMedia. */
+  video: Blob;
+  /** Object URL for video. Revoke with releaseClipMedia. */
   videoUrl: string;
+  /** Music and effects, or the original sound of the player's own video. */
   backing: AudioBuffer;
 }
 
@@ -42,13 +43,8 @@ export async function loadClipMedia(
   ]);
   const backing = await decodeAudio(backingBytes);
   signal.throwIfAborted();
-  return {
-    videoBytes,
-    videoUrl: URL.createObjectURL(
-      new Blob([videoBytes], { type: 'video/mp4' })
-    ),
-    backing,
-  };
+  const video = new Blob([videoBytes], { type: 'video/mp4' });
+  return { video, videoUrl: URL.createObjectURL(video), backing };
 }
 
 export function releaseClipMedia(media: ClipMedia) {

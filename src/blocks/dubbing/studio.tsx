@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker } from '@tanstack/react-router';
-import { clipAsset, nextClip, type Clip } from '@/features/dubbing/clips';
+import {
+  clipAsset,
+  nextClip,
+  otherRole,
+  type Clip,
+  type Cue,
+  type RoleId,
+} from '@/features/dubbing/clips';
+import type { ClipMedia } from '@/features/dubbing/media';
 import {
   readRewrites,
   rewrite,
@@ -36,9 +44,14 @@ import { useConfirm } from '@/hooks/use-confirm';
 import { BIG } from '@/components/page-shell';
 import { Button, buttonVariants } from '@/components/ui/button';
 
+import { ActionBar } from './action-bar';
 import { CueBand } from './cue-band';
+import { CueEditor } from './cue-editor';
 import { CuePrompt } from './cue-prompt';
+import { Invite, SendBack } from './invite';
+import { Level } from './level';
 import { MicMeter } from './mic-meter';
+import { RolePicker } from './role-picker';
 import { Script } from './script';
 
 /** Makes the studio part of a page that has its own headline. */
@@ -48,23 +61,75 @@ interface Embed {
   drafts: Rewrites[];
 }
 
+/** Answering somebody's invite: their half is already in the scene. */
+interface DuetPart {
+  id: string;
+  mine: RoleId;
+  partner: AudioBuffer;
+  lines: Rewrites;
+  onSent: () => void;
+}
+
+/** The player's own video instead of a scene from the library. */
+interface OwnVideo {
+  load: (signal: AbortSignal) => Promise<ClipMedia>;
+  cues: Cue[];
+  onCues: (cues: Cue[]) => void;
+  onReset: () => void;
+}
+
 const sameLines = (a: Rewrites, b: Rewrites) =>
   a.length === b.length && a.every((line, i) => line === b[i]);
 
-export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
+export function Studio({
+  clip,
+  embed,
+  duet,
+  own,
+}: {
+  clip: Clip;
+  embed?: Embed;
+  duet?: DuetPart;
+  own?: OwnVideo;
+}) {
   const stageRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const exampleRef = useRef<HTMLVideoElement>(null);
   const [example, setExample] = useState(false);
-  const studio = useStudio(clip, videoRef);
+  const studio = useStudio(clip, videoRef, {
+    load: own?.load,
+    partner: duet?.partner,
+    // Their own video usually has people talking in it already.
+    backing: own ? 0.25 : undefined,
+  });
   const { phase, unsaved } = studio;
+  // One role only, with a friend elsewhere recording the other.
+  const [solo, setSolo] = useState<RoleId | null>(null);
+  const mine = duet?.mine ?? solo;
   // The player's own words. Read after hydration: the server can't know them.
-  const [lines, setLines] = useState<Rewrites>(embed?.drafts[0] ?? []);
+  const [lines, setLines] = useState<Rewrites>(
+    duet?.lines ?? embed?.drafts[0] ?? []
+  );
+  const fixed = !!duet || !!own;
   useEffect(() => {
+    if (fixed) return;
     const saved = readRewrites(clip);
     if (saved.some(Boolean)) setLines(saved);
-  }, [clip]);
-  const scene = useMemo(() => rewrite(clip, lines), [clip, lines]);
+  }, [clip, fixed]);
+  const ownCues = own?.cues;
+  const scene = useMemo(
+    () =>
+      ownCues
+        ? {
+            ...clip,
+            cues: ownCues.map((cue) => ({
+              ...cue,
+              text: cue.text.trim() || '…',
+            })),
+          }
+        : rewrite(clip, lines),
+    [clip, lines, ownCues]
+  );
   const changeLines = (next: Rewrites) => {
     setLines(next);
     saveRewrites(clip, next);
@@ -74,7 +139,7 @@ export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
   // longer page it also waits to be asked for: many visitors only read on.
   const [wanted, setWanted] = useState(!embed);
   const exampleSrc = useVideoFile(
-    studio.media && wanted ? clipAsset(clip, clip.sample) : null
+    clip.sample && studio.media && wanted ? clipAsset(clip, clip.sample) : null
   );
   useEffect(() => {
     if (example) void exampleRef.current?.play().catch(() => {});
@@ -116,7 +181,36 @@ export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
   const beside = !!embed && !performing;
   const draft = embed?.drafts.findIndex((d) => sameLines(d, lines)) ?? -1;
   const showPoster =
-    phase === 'loading' || phase === 'ready' || phase === 'load-error';
+    !!clip.poster &&
+    (phase === 'loading' || phase === 'ready' || phase === 'load-error');
+  const resetOwn = async () => {
+    if (
+      !unsaved ||
+      (await confirm({
+        title: m['dub.studio.leave_title'](),
+        description: m['dub.studio.leave_description'](),
+        confirmLabel: m['dub.studio.leave_confirm'](),
+        cancelLabel: m['dub.studio.leave_cancel'](),
+      }))
+    )
+      own?.onReset();
+  };
+  const next = own ? (
+    <Button
+      variant="ghost"
+      className={cn(BIG, 'max-sm:px-3')}
+      onClick={resetOwn}
+    >
+      {m['dub.own.another']()}
+    </Button>
+  ) : (
+    <Link
+      href={`/play/${nextClip(clip.id).id}`}
+      className={cn(buttonVariants({ variant: 'ghost' }), BIG, 'max-sm:px-3')}
+    >
+      {m['dub.studio.play_another']()}
+    </Link>
+  );
 
   const Title = embed ? 'h2' : 'h1';
   const startButtons = (
@@ -129,21 +223,38 @@ export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
         {studio.opening ? <Loader2 className="animate-spin" /> : <Mic />}
         {embed ? m['landing.hero.cta']() : m['dub.studio.try_mic']()}
       </Button>
-      <Button
-        variant="outline"
-        className={BIG}
-        disabled={wanted ? !exampleSrc && !example : !studio.media}
-        onClick={() => {
-          setWanted(true);
-          setExample((on) => !on);
-        }}
-      >
-        {example ? <X /> : <Play />}
-        {example ? m['dub.studio.close_example']() : m['dub.example.watch']()}
-      </Button>
+      {clip.sample && (
+        <Button
+          variant="outline"
+          className={BIG}
+          disabled={wanted ? !exampleSrc && !example : !studio.media}
+          onClick={() => {
+            setWanted(true);
+            setExample((on) => !on);
+          }}
+        >
+          {example ? <X /> : <Play />}
+          {example ? m['dub.studio.close_example']() : m['dub.example.watch']()}
+        </Button>
+      )}
     </>
   );
-  const script = <Script clip={clip} lines={lines} onChange={changeLines} />;
+  const script = own ? (
+    <CueEditor
+      clip={clip}
+      cues={own.cues}
+      onChange={own.onCues}
+      getMs={getMs}
+      backing={studio.levels.backing}
+      onBacking={(backing) => studio.setLevels({ ...studio.levels, backing })}
+    />
+  ) : (
+    <Script
+      clip={clip}
+      lines={lines}
+      onChange={duet ? undefined : changeLines}
+    />
+  );
 
   return (
     <div
@@ -238,8 +349,12 @@ export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
             )}
           </div>
           {/* The example speaks the original lines. */}
-          <CueBand clip={example ? clip : scene} getMs={getMs} />
-          {phase === 'review' && (
+          <CueBand
+            clip={example ? clip : scene}
+            getMs={getMs}
+            mine={example ? null : mine}
+          />
+          {(phase === 'review' || (own && phase === 'ready')) && (
             <Transport clip={clip} studio={studio} getMs={getMs} />
           )}
         </div>
@@ -251,7 +366,7 @@ export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
           className="mt-4 flex flex-1 flex-col"
         >
           <Title className="sr-only">{clip.title}</Title>
-          <CuePrompt clip={scene} mic={studio.mic} getMs={getMs}>
+          <CuePrompt clip={scene} mic={studio.mic} getMs={getMs} mine={mine}>
             <ActionBar>
               <Button
                 variant="outline"
@@ -301,7 +416,13 @@ export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
           )}
           {phase === 'mic' && (
             <div>
-              <MicCheck clip={scene} studio={studio} onRecord={record} />
+              <MicCheck
+                clip={scene}
+                studio={studio}
+                mine={mine}
+                duet={!!duet}
+                onRecord={record}
+              />
             </div>
           )}
           {phase === 'review' && (
@@ -312,6 +433,7 @@ export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
                   clip={clip}
                   studio={studio}
                   onRetake={openMic}
+                  next={next}
                   inline
                 />
               </div>
@@ -340,23 +462,54 @@ export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
             {idle && (
               <>
                 <p className="mt-4 max-w-[34rem] text-base">
-                  {m['dub.studio.solo_hint']()}
+                  {own
+                    ? m['dub.own.hint']()
+                    : duet
+                      ? m['dub.duet.answer_hint']({
+                          theirs: clip.roles[otherRole(duet.mine)],
+                          mine: clip.roles[duet.mine],
+                        })
+                      : solo
+                        ? m['dub.duet.first_hint']({
+                            mine: clip.roles[solo],
+                            theirs: clip.roles[otherRole(solo)],
+                          })
+                        : m['dub.studio.solo_hint']()}
                 </p>
+                {!duet && !own && (
+                  <RolePicker clip={clip} value={solo} onChange={setSolo} />
+                )}
                 <ActionBar>{startButtons}</ActionBar>
+                {own && <div className="mt-3">{next}</div>}
               </>
             )}
             {phase === 'review' && (
-              <ReviewNotes clip={clip} studio={studio} onRetake={openMic} />
+              <ReviewNotes
+                clip={clip}
+                studio={studio}
+                onRetake={openMic}
+                next={next}
+                invite={solo && { role: solo, lines }}
+                duet={duet}
+              />
             )}
           </div>
           <div className="min-w-0">
             {idle && script}
 
             {phase === 'mic' && (
-              <MicCheck clip={scene} studio={studio} onRecord={record} />
+              <MicCheck
+                clip={scene}
+                studio={studio}
+                mine={mine}
+                duet={!!duet}
+                onRecord={record}
+              />
             )}
 
-            {phase === 'review' && <Review studio={studio} />}
+            {phase === 'review' && (
+              <Review studio={studio} duet={!!duet} own={!!own} />
+            )}
           </div>
         </section>
       )}
@@ -375,34 +528,12 @@ function LoadError({ clip, studio }: { clip: Clip; studio: Studio }) {
           {m['dub.studio.retry_load']()}
         </Button>
         <Link
-          href={`/play/${nextClip(clip.id).id}`}
+          href="/#clips"
           className={cn(buttonVariants({ variant: 'outline' }), BIG)}
         >
           {m['dub.studio.other_clip']()}
         </Link>
       </div>
-    </div>
-  );
-}
-
-/** Pinned within thumb reach on phones, in the flow on larger screens. */
-function ActionBar({
-  inline = false,
-  children,
-}: {
-  /** In the flow on phones too, where more page follows. */
-  inline?: boolean;
-  children: React.ReactNode;
-}) {
-  if (inline)
-    return (
-      <div className="flex gap-2 max-sm:*:px-2.5 max-sm:*:text-[0.95rem]">
-        {children}
-      </div>
-    );
-  return (
-    <div className="bg-background fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:*:px-2.5 max-sm:*:text-[0.95rem] lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0">
-      {children}
     </div>
   );
 }
@@ -422,13 +553,18 @@ function Notice({ studio }: { studio: Studio }) {
 function MicCheck({
   clip,
   studio,
+  mine,
+  duet,
   onRecord,
 }: {
   clip: Clip;
   studio: Studio;
+  mine: RoleId | null;
+  duet: boolean;
   onRecord: () => void;
 }) {
   const { step, heard } = useMicLevel(studio.mic);
+  const first = clip.cues.find((cue) => !mine || cue.role === mine);
   // Never lock out someone whose mic is merely quiet.
   const [waited, setWaited] = useState(false);
   useEffect(() => {
@@ -447,15 +583,19 @@ function MicCheck({
         <p className="text-muted-foreground mt-3 text-base">
           {!heard && waited
             ? m['dub.mic.quiet_hint']()
-            : m['dub.mic.headphones']()}
+            : duet
+              ? m['dub.duet.headphones']()
+              : m['dub.mic.headphones']()}
         </p>
       </div>
-      <p className="mt-4 text-lg">
-        {m['dub.studio.first_line']({
-          role: clip.roles[clip.cues[0].role],
-          line: clip.cues[0].text,
-        })}
-      </p>
+      {first && (
+        <p className="mt-4 text-lg">
+          {m['dub.studio.first_line']({
+            role: clip.roles[first.role],
+            line: first.text,
+          })}
+        </p>
+      )}
       <ActionBar>
         <Button
           className={cn(BIG, 'flex-1')}
@@ -521,44 +661,24 @@ function Transport({
   );
 }
 
-function Level({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <label className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-base font-bold">
-      {label}
-      <input
-        type="range"
-        min={0}
-        max={1.5}
-        step={0.05}
-        value={value}
-        className="accent-primary h-11 min-w-0"
-        onChange={(e) => onChange(Number(e.target.value))}
-      />
-      <span className="text-muted-foreground text-right tabular-nums">
-        {Math.round(value * 100)}%
-      </span>
-    </label>
-  );
-}
-
 /** Beside the controls: what to do if the take isn't the one. */
 function ReviewNotes({
   clip,
   studio,
   onRetake,
+  next,
+  invite,
+  duet,
   inline,
 }: {
   clip: Clip;
   studio: Studio;
   onRetake: () => void;
+  /** Where to go after this one. */
+  next: React.ReactNode;
+  /** Half a scene: what it needs is the other voice, not a download. */
+  invite?: { role: RoleId; lines: Rewrites } | null;
+  duet?: DuetPart;
   inline?: boolean;
 }) {
   const working = studio.exporting === 'working';
@@ -569,29 +689,45 @@ function ReviewNotes({
           {m['dub.studio.quiet_take']()}
         </p>
       )}
-      <div className={inline ? 'mt-4' : undefined}>
-        <ActionBar inline={inline}>
-          <Button
-            className={cn(BIG, 'flex-1')}
-            disabled={working}
-            onClick={studio.download}
-          >
-            {working ? <Loader2 className="animate-spin" /> : <Download />}
-            {working ? m['dub.studio.exporting']() : m['dub.studio.download']()}
-          </Button>
-          {studio.shareable && (
-            <Button
-              variant="outline"
-              className={BIG}
-              disabled={working}
-              onClick={studio.share}
-            >
-              <Share2 />
-              {m['dub.studio.share']()}
-            </Button>
+      {invite ? (
+        <Invite
+          // A new take needs a new link.
+          key={studio.take?.id}
+          clip={clip}
+          studio={studio}
+          role={invite.role}
+          lines={invite.lines}
+        />
+      ) : (
+        <div className={inline ? 'mt-4' : undefined}>
+          {duet && (
+            <SendBack id={duet.id} studio={studio} onSent={duet.onSent} />
           )}
-        </ActionBar>
-      </div>
+          <ActionBar inline={inline || !!duet}>
+            <Button
+              className={cn(BIG, 'flex-1')}
+              disabled={working}
+              onClick={studio.download}
+            >
+              {working ? <Loader2 className="animate-spin" /> : <Download />}
+              {working
+                ? m['dub.studio.exporting']()
+                : m['dub.studio.download']()}
+            </Button>
+            {studio.shareable && (
+              <Button
+                variant="outline"
+                className={BIG}
+                disabled={working}
+                onClick={studio.share}
+              >
+                <Share2 />
+                {m['dub.studio.share']()}
+              </Button>
+            )}
+          </ActionBar>
+        </div>
+      )}
       <div className="mt-6 flex flex-wrap gap-2">
         <Button
           variant="outline"
@@ -602,25 +738,26 @@ function ReviewNotes({
           <RotateCcw />
           {m['dub.studio.try_again']()}
         </Button>
-        <Link
-          href={`/play/${nextClip(clip.id).id}`}
-          className={cn(
-            buttonVariants({ variant: 'ghost' }),
-            BIG,
-            'max-sm:px-3'
-          )}
-        >
-          {m['dub.studio.play_another']()}
-        </Link>
+        {next}
       </div>
-      <p className="mt-5 max-w-[34rem] text-base">
-        {m['dub.studio.local_note']()}
-      </p>
+      {!invite && !duet && (
+        <p className="mt-5 max-w-[34rem] text-base">
+          {m['dub.studio.local_note']()}
+        </p>
+      )}
     </>
   );
 }
 
-function Review({ studio }: { studio: Studio }) {
+function Review({
+  studio,
+  duet = false,
+  own = false,
+}: {
+  studio: Studio;
+  duet?: boolean;
+  own?: boolean;
+}) {
   const { syncMs, levels, exporting } = studio;
   const working = exporting === 'working';
   return (
@@ -631,8 +768,15 @@ function Review({ studio }: { studio: Studio }) {
           value={levels.voice}
           onChange={(voice) => studio.setLevels({ ...levels, voice })}
         />
+        {duet && (
+          <Level
+            label={m['dub.duet.friend']()}
+            value={levels.partner}
+            onChange={(partner) => studio.setLevels({ ...levels, partner })}
+          />
+        )}
         <Level
-          label={m['dub.studio.background']()}
+          label={own ? m['dub.own.original']() : m['dub.studio.background']()}
           value={levels.backing}
           onChange={(backing) => studio.setLevels({ ...levels, backing })}
         />

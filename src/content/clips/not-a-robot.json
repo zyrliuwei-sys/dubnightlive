@@ -1,0 +1,44 @@
+{
+  "id": "not-a-robot",
+  "version": 1,
+  "title": "Definitely Not a Robot",
+  "tagline": "A job interview with a very ordinary human.",
+  "themes": ["office"],
+  "durationMs": 14500,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": {
+    "A": "Interviewer",
+    "B": "Candidate"
+  },
+  "cues": [
+    {
+      "role": "A",
+      "inMs": 1000,
+      "outMs": 3000,
+      "text": "Tell me about yourself."
+    },
+    {
+      "role": "B",
+      "inMs": 3700,
+      "outMs": 6400,
+      "text": "I am a normal human man."
+    },
+    {
+      "role": "A",
+      "inMs": 7250,
+      "outMs": 9350,
+      "text": "And your biggest weakness?"
+    },
+    {
+      "role": "B",
+      "inMs": 10050,
+      "outMs": 13150,
+      "text": "Water. I mean, chocolate."
+    }
+  ]
+}

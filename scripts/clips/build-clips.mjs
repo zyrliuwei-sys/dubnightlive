@@ -6,7 +6,7 @@
  *   node scripts/clips/build-clips.mjs wrong-planet
  *   node scripts/clips/build-clips.mjs --stills   # contact sheets only
  *
- * Artwork (scenes.js) and backing audio (synthesised below) are original.
+ * Artwork (scenes*.js) and backing audio (synthesised below) are original.
  * The example voices come from macOS system voices: TEST MATERIAL ONLY. Put
  * licensed or self-recorded WAVs at scripts/clips/voices/<id>-<cue index>.wav
  * and they are used instead. See docs/dubbing.md.
@@ -51,7 +51,14 @@ async function openPage() {
   const html = path.join(tmp, 'page.html');
   writeFileSync(
     html,
-    `<!doctype html><meta charset="utf-8"><body><script>${readFileSync(path.join(here, 'scenes.js'), 'utf8')}</script>`
+    `<!doctype html><meta charset="utf-8"><body>${[
+      'scenes.js',
+      'scenes-more.js',
+    ]
+      .map(
+        (f) => `<script>${readFileSync(path.join(here, f), 'utf8')}</script>`
+      )
+      .join('')}`
   );
   const profile = path.join(tmp, 'profile');
   const chrome = spawn(
@@ -169,7 +176,225 @@ function burst(out, atMs, lenMs, gain, smooth = 0.5) {
   }
 }
 
+/**
+ * A short looping tune: a bass note every `bar` steps, a melody over it and an
+ * optional off-beat tick. `hits` are [ms, length, gain, smooth] noise bursts.
+ */
+const tune =
+  ({
+    step,
+    bass,
+    lead,
+    bar = 4,
+    shape = 'pluck',
+    gain = 0.07,
+    tick,
+    hits = [],
+  }) =>
+  (out, ms) => {
+    for (let i = 0; i * step < ms - 900; i++) {
+      const at = i * step;
+      if (i % bar === 0)
+        note(out, at, bass[(i / bar) % bass.length], step * bar * 0.9, 0.15);
+      const n = lead[i % lead.length];
+      if (n) note(out, at, n, step * 1.5, gain, shape);
+      if (tick && i % 2) burst(out, at, 36, tick, 0.1);
+    }
+    for (const [at, len, g, smooth] of hits) burst(out, at, len, g, smooth);
+    note(out, ms - 820, bass[0] + 12, 780, 0.15);
+    note(out, ms - 820, bass[0] + 24, 780, 0.07);
+  };
+const _ = 0;
+
 const SCORES = {
+  'haunted-rental': tune({
+    step: 380,
+    bass: [38, 37, 36, 33],
+    shape: 'bell',
+    gain: 0.055,
+    lead: [62, _, 65, 69, _, 68, 65, _, 61, _, 64, 67, _, 65, 62, _],
+    hits: [
+      [0, 1600, 0.12, 0.96],
+      [3250, 700, 0.1, 0.95],
+      [11800, 1500, 0.12, 0.96],
+    ],
+  }),
+  'vampire-dentist': tune({
+    step: 300,
+    bass: [45, 41, 38, 40],
+    tick: 0.03,
+    lead: [69, 72, 76, _, 65, 69, 72, _, 62, 65, 69, _, 64, 68, 71, _],
+    hits: [
+      [3150, 420, 0.06, 0.2],
+      [8700, 420, 0.06, 0.2],
+    ],
+  }),
+  'dragon-delivery': tune({
+    step: 260,
+    bass: [43, 43, 48, 50],
+    bar: 6,
+    tick: 0.035,
+    lead: [
+      67,
+      _,
+      71,
+      74,
+      _,
+      71,
+      67,
+      _,
+      71,
+      74,
+      76,
+      74,
+      72,
+      _,
+      76,
+      79,
+      _,
+      76,
+      74,
+      _,
+      78,
+      81,
+      78,
+      74,
+    ],
+    hits: [
+      [3250, 620, 0.16, 0.93],
+      [9050, 620, 0.16, 0.93],
+    ],
+  }),
+  'fish-therapy': tune({
+    step: 420,
+    bass: [48, 45, 41, 43],
+    shape: 'bell',
+    gain: 0.05,
+    lead: [72, 76, _, 79, 69, 72, _, 76, 65, 69, _, 72, 67, 71, _, 74],
+    hits: [
+      [200, 130, 0.1, 0.9],
+      [420, 110, 0.09, 0.88],
+      [3500, 140, 0.1, 0.9],
+      [6900, 120, 0.1, 0.9],
+      [7080, 100, 0.08, 0.88],
+    ],
+  }),
+  'not-a-robot': tune({
+    step: 220,
+    bass: [40, 40, 43, 45],
+    bar: 4,
+    tick: 0.045,
+    lead: [64, 64, _, 71, 64, 64, _, 67, 69, _, 67, _, 64, _, 62, _],
+    hits: [
+      [3100, 120, 0.08, 0.3],
+      [3260, 90, 0.08, 0.3],
+      [9000, 120, 0.08, 0.3],
+    ],
+  }),
+  'fridge-heatwave': tune({
+    step: 320,
+    bass: [41, 46, 43, 48],
+    gain: 0.065,
+    lead: [65, _, 69, 72, 70, _, 74, 77, 67, _, 70, 74, 72, _, 76, 79],
+    hits: [
+      [0, 13200, 0.022, 0.97],
+      [9750, 90, 0.14, 0.5],
+      [9900, 90, 0.12, 0.5],
+    ],
+  }),
+  'pigeon-elevator': tune({
+    step: 290,
+    bass: [48, 45, 50, 43],
+    gain: 0.06,
+    tick: 0.02,
+    lead: [76, _, 72, 74, _, 71, 69, _, 77, _, 74, 76, _, 74, 71, _],
+    hits: [[3000, 260, 0.06, 0.6]],
+  }),
+  'campfire-bear': (out, ms) => {
+    tune({
+      step: 480,
+      bass: [40, 38, 36, 35],
+      gain: 0.065,
+      lead: [64, 67, 71, _, 62, 66, 69, _, 60, 64, 67, _, 59, 63, 66, _],
+    })(out, ms);
+    // crackle
+    for (let at = 120, i = 0; at < ms - 500; at += 150 + ((i++ * 97) % 330))
+      burst(out, at, 26, 0.08 + (i % 3) * 0.03, 0.35);
+  },
+  'grandma-password': tune({
+    step: 340,
+    bass: [43, 48, 45, 50],
+    bar: 3,
+    gain: 0.07,
+    lead: [71, 74, 79, 72, 76, 79, 69, 72, 76, 74, 78, 81],
+    hits: [
+      [2600, 50, 0.1, 0.3],
+      [2760, 50, 0.1, 0.3],
+      [2900, 50, 0.1, 0.3],
+    ],
+  }),
+  'rude-computer': (out, ms) => {
+    for (let t = 0; t < ms - 1500; t += 3600)
+      for (const n of [38, 45, 50, 53])
+        note(
+          out,
+          t,
+          n + ((t / 3600) % 2 ? 3 : 0),
+          Math.min(4000, ms - t),
+          0.045,
+          'soft'
+        );
+    for (let i = 0; i * 600 < ms - 1000; i++)
+      note(out, i * 600, [74, 69, 77, 72][i % 4], 600, 0.03, 'bell');
+    burst(out, 0, ms - 300, 0.03, 0.985);
+    note(out, 3050, 86, 260, 0.07, 'bell');
+    note(out, 8900, 86, 260, 0.07, 'bell');
+    note(out, ms - 820, 50, 780, 0.14);
+  },
+  'pirate-parrot': tune({
+    step: 250,
+    bass: [45, 45, 43, 40],
+    bar: 6,
+    tick: 0.03,
+    lead: [
+      69,
+      _,
+      71,
+      72,
+      _,
+      74,
+      76,
+      _,
+      72,
+      69,
+      _,
+      69,
+      67,
+      _,
+      69,
+      71,
+      _,
+      67,
+      64,
+      _,
+      67,
+      69,
+      _,
+      _,
+    ],
+    hits: [
+      [0, 2600, 0.07, 0.95],
+      [5200, 2600, 0.07, 0.95],
+      [10200, 2600, 0.07, 0.95],
+    ],
+  }),
+  'speeding-snail': tune({
+    step: 360,
+    bass: [48, 43, 45, 41],
+    gain: 0.07,
+    lead: [72, _, 67, _, 76, 74, 72, _, 69, _, 72, _, 77, 76, 74, _],
+    hits: [[150, 700, 0.07, 0.7]],
+  }),
   'missing-pizza'(out, ms) {
     // tiptoe bass in C minor with off-beat ticks
     const line = [36, 39, 43, 42, 41, 39, 38, 35];
@@ -218,6 +443,18 @@ const SCORES = {
 };
 
 const VOICES = {
+  'haunted-rental': { A: 'Samantha', B: 'Whisper' },
+  'vampire-dentist': { A: 'Tessa', B: 'Daniel' },
+  'dragon-delivery': { A: 'Rishi', B: 'Ralph' },
+  'fish-therapy': { A: 'Junior', B: 'Moira' },
+  'not-a-robot': { A: 'Karen', B: 'Zarvox' },
+  'fridge-heatwave': { A: 'Junior', B: 'Fred' },
+  'pigeon-elevator': { A: 'Samantha', B: 'Albert' },
+  'campfire-bear': { A: 'Daniel', B: 'Ralph' },
+  'grandma-password': { A: 'Aman', B: 'Kathy' },
+  'rude-computer': { A: 'Daniel', B: 'Trinoids' },
+  'pirate-parrot': { A: 'Ralph', B: 'Superstar' },
+  'speeding-snail': { A: 'Tara', B: 'Fred' },
   'missing-pizza': { A: 'Daniel', B: 'Fred' },
   'still-on-mute': { A: 'Samantha', B: 'Ralph' },
   'wrong-planet': { A: 'Karen', B: 'Zarvox' },

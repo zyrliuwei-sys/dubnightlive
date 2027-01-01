@@ -8,7 +8,7 @@ export function useCue(clip: Clip, getMs: () => number) {
   read.current = getMs;
   const [cue, setCue] = useState<{ current: Cue | null; next: Cue | null }>({
     current: null,
-    next: clip.cues[0],
+    next: clip.cues[0] ?? null,
   });
   const progressRef = useRef<HTMLDivElement>(null);
   useEffect(() => {

@@ -1,0 +1,44 @@
+{
+  "id": "speeding-snail",
+  "version": 1,
+  "title": "Need for Speed",
+  "tagline": "He was doing three feet an hour in a two-foot zone.",
+  "themes": ["animals", "everyday"],
+  "durationMs": 14500,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": {
+    "A": "Officer",
+    "B": "Snail"
+  },
+  "cues": [
+    {
+      "role": "A",
+      "inMs": 1000,
+      "outMs": 3300,
+      "text": "Know how fast you were going?"
+    },
+    {
+      "role": "B",
+      "inMs": 4000,
+      "outMs": 6600,
+      "text": "It was all a blur, officer."
+    },
+    {
+      "role": "A",
+      "inMs": 7450,
+      "outMs": 9650,
+      "text": "You passed me on Tuesday."
+    },
+    {
+      "role": "B",
+      "inMs": 10350,
+      "outMs": 13050,
+      "text": "I was late for Monday."
+    }
+  ]
+}

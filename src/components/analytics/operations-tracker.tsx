@@ -33,7 +33,8 @@ export function OperationsTracker({ allowed }: { allowed: boolean }) {
     if (last.current === key) return;
     last.current = key;
     track.mutate({
-      path: path.slice(0, 191),
+      // The id in an invite link opens somebody's recording: leave it out.
+      path: path.startsWith('/duet/') ? '/duet' : path.slice(0, 191),
       referrer: document.referrer.slice(0, 2048),
       test: new URLSearchParams(window.location.search).get('ops_test') === '1',
     });
