@@ -6,6 +6,17 @@ import type {
   StorageUploadResult,
 } from '.';
 
+interface R2Binding {
+  head(key: string): Promise<unknown>;
+  put(
+    key: string,
+    body: Uint8Array,
+    options: {
+      httpMetadata: { contentType: string; contentDisposition: string };
+    }
+  ): Promise<unknown>;
+}
+
 /**
  * R2 storage provider configs
  * @docs https://developers.cloudflare.com/r2/
@@ -19,6 +30,46 @@ export interface R2Configs extends StorageConfigs {
   region?: string;
   endpoint?: string;
   publicDomain?: string;
+  binding?: R2Binding;
+}
+
+/** Use the same connection for real uploads and the admin settings test. */
+export function configuredR2(config: Record<string, string>) {
+  const bucket = config.r2_bucket_name;
+  const publicDomain = config.r2_domain?.trim().replace(/\/+$/, '');
+  let binding: R2Binding | undefined;
+  if (config.r2_use_binding === 'true') {
+    if (
+      !publicDomain?.startsWith('https://') ||
+      !URL.canParse(publicDomain) ||
+      new URL(publicDomain).origin !== publicDomain
+    ) {
+      throw new Error('Enter the HTTPS origin of your public R2 domain.');
+    }
+    const runtime = globalThis as typeof globalThis & {
+      __CF_ENV__?: { BUCKET?: R2Binding; R2_BUCKET_NAME?: string };
+      __env__?: { BUCKET?: R2Binding; R2_BUCKET_NAME?: string };
+    };
+    const env = runtime.__CF_ENV__ ?? runtime.__env__;
+    if (!env?.BUCKET || !bucket || env.R2_BUCKET_NAME !== bucket) {
+      throw new Error(
+        'Check the BUCKET binding and R2_BUCKET_NAME in Wrangler.'
+      );
+    }
+    binding = env.BUCKET;
+  } else if (!bucket || !config.r2_access_key || !config.r2_secret_key) {
+    return null;
+  }
+  return new R2Provider({
+    binding,
+    bucket,
+    accountId: config.r2_account_id || '',
+    accessKeyId: binding ? '' : config.r2_access_key,
+    secretAccessKey: binding ? '' : config.r2_secret_key,
+    uploadPath: config.r2_upload_path,
+    endpoint: config.r2_endpoint,
+    publicDomain,
+  });
 }
 
 /**
@@ -54,10 +105,10 @@ export class R2Provider implements StorageProvider {
   getPublicUrl = (options: { key: string; bucket?: string }) => {
     const uploadBucket = options.bucket || this.configs.bucket;
     const uploadPath = this.getUploadPath();
-    const url = `${this.getEndpoint()}/${uploadBucket}/${uploadPath}/${options.key}`;
-    return this.configs.publicDomain
-      ? `${this.configs.publicDomain}/${uploadPath}/${options.key}`
-      : url;
+    if (this.configs.publicDomain) {
+      return `${this.configs.publicDomain}/${uploadPath}/${options.key}`;
+    }
+    return `${this.getEndpoint()}/${uploadBucket}/${uploadPath}/${options.key}`;
   };
 
   exists = async (options: { key: string; bucket?: string }) => {
@@ -65,6 +116,12 @@ export class R2Provider implements StorageProvider {
       const uploadBucket = options.bucket || this.configs.bucket;
       if (!uploadBucket) return false;
       const uploadPath = this.getUploadPath();
+      if (this.configs.binding) {
+        if (uploadBucket !== this.configs.bucket) return false;
+        return Boolean(
+          await this.configs.binding.head(`${uploadPath}/${options.key}`)
+        );
+      }
       const url = `${this.getEndpoint()}/${uploadBucket}/${uploadPath}/${options.key}`;
 
       const { AwsClient } = await import('aws4fetch');
@@ -105,6 +162,30 @@ export class R2Provider implements StorageProvider {
           : options.body;
 
       const uploadPath = this.getUploadPath();
+      if (this.configs.binding) {
+        if (uploadBucket !== this.configs.bucket) {
+          throw new Error(
+            'The requested bucket does not match the R2 binding.'
+          );
+        }
+        const key = `${uploadPath}/${options.key}`;
+        await this.configs.binding.put(key, bodyArray, {
+          httpMetadata: {
+            contentType: options.contentType || 'application/octet-stream',
+            contentDisposition: options.disposition || 'inline',
+          },
+        });
+        return {
+          success: true,
+          provider: this.name,
+          location: `r2://${uploadBucket}/${key}`,
+          bucket: uploadBucket,
+          uploadPath,
+          key: options.key,
+          filename: options.key.split('/').pop(),
+          url: this.getPublicUrl(options),
+        };
+      }
 
       // R2 endpoint format: https://<accountId>.r2.cloudflarestorage.com
       // Use custom endpoint if provided, otherwise use default

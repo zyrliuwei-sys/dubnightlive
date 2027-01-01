@@ -5,7 +5,6 @@ import { z } from 'zod';
 
 import { resetPassword } from '@/core/auth/client';
 import { Link, useRouter } from '@/core/i18n/navigation';
-import { envConfigs } from '@/config';
 import { m } from '@/paraglide/messages.js';
 import { TextField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
@@ -17,6 +16,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Field, FieldDescription, FieldGroup } from '@/components/ui/field';
+import { Wordmark } from '@/components/wordmark';
 
 const resetSchema = z
   .object({
@@ -70,10 +70,10 @@ function ResetPasswordPage() {
   });
 
   return (
-    <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+    <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <Link href="/" className="self-center font-serif text-lg italic">
-          {envConfigs.app_name}
+        <Link href="/" className="self-center">
+          <Wordmark className="text-3xl" />
         </Link>
         <Card>
           <CardHeader className="text-center">

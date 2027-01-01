@@ -1,0 +1,41 @@
+{
+  "id": "wrong-planet",
+  "version": 1,
+  "title": "Wrong Planet",
+  "tagline": "One giant leap, straight into a parking ticket.",
+  "themes": ["space"],
+  "durationMs": 16000,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": { "A": "Astronaut", "B": "Alien" },
+  "cues": [
+    {
+      "role": "A",
+      "inMs": 1000,
+      "outMs": 3400,
+      "text": "Hello! Is this Mars?"
+    },
+    {
+      "role": "B",
+      "inMs": 4300,
+      "outMs": 6900,
+      "text": "No. This is a no-parking zone."
+    },
+    {
+      "role": "A",
+      "inMs": 7800,
+      "outMs": 10400,
+      "text": "But I crossed the whole galaxy!"
+    },
+    {
+      "role": "B",
+      "inMs": 11300,
+      "outMs": 14700,
+      "text": "Then you can cross it back. Sign here."
+    }
+  ]
+}

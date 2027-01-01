@@ -1,71 +1,76 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { tDynamic } from '@/core/i18n/dynamic';
 import { envConfigs } from '@/config';
+import { pageHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
-import { getLocale, locales, localizeUrl } from '@/paraglide/runtime.js';
-import { Blog } from '@/blocks/blog';
-import { CTA } from '@/blocks/cta';
-import { FAQ } from '@/blocks/faq';
-import { Features } from '@/blocks/features';
+import { About } from '@/blocks/about';
+import { BeforeAfter } from '@/blocks/before-after';
+import { ClipLibrary } from '@/blocks/dubbing/clip-library';
+import { FAQ, HOME_FAQ } from '@/blocks/faq';
 import { Footer } from '@/blocks/footer';
+import { GoodToKnow } from '@/blocks/good-to-know';
 import { Header } from '@/blocks/header';
 import { Hero } from '@/blocks/hero';
-import { Pricing } from '@/blocks/pricing';
-import { SupportWidget } from '@/blocks/support-widget';
-import { getBlogPostsFn } from '@/content/posts/server';
+import { HowItWorks } from '@/blocks/how-it-works';
+import { Rounds } from '@/blocks/rounds';
+import { Tips } from '@/blocks/tips';
+import { WaysToPlay } from '@/blocks/ways-to-play';
 
-/**
- * Default landing page — demo content. Rewrite this file (and the blocks in
- * src/blocks/) for your project. The primitives in src/components/ stay.
- * See /quick-start or /clone-website to automate the rewrite.
- */
 function HomePage() {
-  const { posts } = Route.useLoaderData();
-
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
+    <div className="bg-background text-foreground flex min-h-dvh flex-col">
       <Header />
       <main>
         <Hero />
-        <Features />
-        <Pricing />
+        <ClipLibrary />
+        <HowItWorks />
+        <BeforeAfter />
+        <About />
+        <WaysToPlay />
+        <Rounds />
+        <Tips />
+        <GoodToKnow />
         <FAQ />
-        <Blog posts={posts} />
-        <CTA />
       </main>
       <Footer />
-      <SupportWidget />
     </div>
   );
 }
 
+/** Describes the site to search engines with the same words visitors read. */
+const homeJsonLd = () => [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: envConfigs.app_name,
+    url: `${envConfigs.app_url}/`,
+    description: m['landing.meta.description'](),
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: HOME_FAQ.map((key) => ({
+      '@type': 'Question',
+      name: tDynamic(`landing.faq.${key}.question`),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: tDynamic(`landing.faq.${key}.answer`),
+      },
+    })),
+  },
+];
+
 export const Route = createFileRoute('/')({
-  loader: async () => {
-    const locale = getLocale();
-    const posts = await getBlogPostsFn({ data: { locale, limit: 3 } });
-    return { locale, posts };
-  },
-  head: ({ loaderData }) => {
-    const locale = loaderData?.locale ?? 'en';
-    const urlFor = (loc: string) =>
-      localizeUrl(`${envConfigs.app_url}/`, { locale: loc as any }).href;
-    return {
-      meta: [
-        {
-          name: 'description',
-          content: m['landing.hero.subheadline']({}, { locale: locale as any }),
-        },
-      ],
-      links: [
-        { rel: 'canonical', href: urlFor(locale) },
-        ...locales.map((loc) => ({
-          rel: 'alternate',
-          hrefLang: loc,
-          href: urlFor(loc),
-        })),
-        { rel: 'alternate', hrefLang: 'x-default', href: urlFor('en') },
-      ],
-    };
-  },
+  head: () =>
+    pageHead({
+      path: '/',
+      title: m['landing.meta.title'](),
+      description: m['landing.meta.description'](),
+      jsonLd: homeJsonLd(),
+    }),
   component: HomePage,
 });

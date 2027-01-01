@@ -1,16 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { PUBLIC_PAGES } from '@/config/public-pages';
 import { serverSiteOrigin } from '@/lib/site-origin';
 import { baseLocale, locales, localizeUrl } from '@/paraglide/runtime.js';
 import { getLocalPosts, mergePosts } from '@/content/posts';
-
-const STATIC_PATHS = [
-  '',
-  '/pricing',
-  '/blog',
-  '/privacy-policy',
-  '/terms-of-service',
-];
 
 type Entry = {
   path: string;
@@ -49,9 +42,9 @@ export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
       GET: async () => {
-        const entries: Entry[] = STATIC_PATHS.map((path) => ({
+        const entries: Entry[] = PUBLIC_PAGES.map(({ path }) => ({
           path,
-          changeFrequency: path === '/blog' ? 'daily' : 'weekly',
+          changeFrequency: 'weekly',
           priority: path === '' ? 1 : 0.8,
         }));
 

@@ -3,7 +3,6 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { signOut, useSession } from '@/core/auth/client';
 import { useRouter } from '@/core/i18n/navigation';
-import { envConfigs } from '@/config';
 import { m } from '@/paraglide/messages.js';
 import { localizeHref } from '@/paraglide/runtime.js';
 import { Button } from '@/components/ui/button';
@@ -15,6 +14,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Wordmark } from '@/components/wordmark';
 
 function RedeemInvitePage() {
   const router = useRouter();
@@ -95,17 +95,17 @@ function RedeemInvitePage() {
 
   if (isPending || checking) {
     return (
-      <div className="bg-muted flex min-h-svh items-center justify-center">
+      <div className="bg-background flex min-h-svh items-center justify-center">
         <div className="border-primary size-6 animate-spin rounded-full border-2 border-t-transparent" />
       </div>
     );
   }
 
   return (
-    <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+    <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <span className="self-center font-serif text-lg italic">
-          {envConfigs.app_name}
+        <span className="self-center">
+          <Wordmark className="text-3xl" />
         </span>
         <Card>
           <CardHeader className="text-center">

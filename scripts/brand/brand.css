@@ -1,0 +1,39 @@
+@font-face {
+  font-family: Anybody;
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  src: url(../../node_modules/@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2);
+}
+@font-face {
+  font-family: Figtree;
+  font-weight: 300 900;
+  src: url(../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2);
+}
+:root {
+  --night: oklch(0.255 0.105 266);
+  --curtain: oklch(0.36 0.12 265);
+  --film: oklch(0.175 0.065 267);
+  --screen: oklch(0.975 0.01 258);
+  --haze: oklch(0.82 0.048 260);
+  --a: oklch(0.84 0.145 80);
+  --b: oklch(0.83 0.095 2);
+  --ink: oklch(0.22 0.09 266);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  background: var(--night);
+  color: var(--screen);
+  font-family: Figtree;
+}
+.d {
+  font-family: Anybody;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.96;
+}
+.d span {
+  white-space: nowrap;
+}

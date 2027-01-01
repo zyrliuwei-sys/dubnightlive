@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import mdx from '@mdx-js/rollup';
@@ -25,8 +26,9 @@ loadEnvFiles();
 const isCloudflareBuild = (process.env.NITRO_PRESET || '').includes(
   'cloudflare'
 );
-const driverStub = new URL('./src/core/db/driver-stub.ts', import.meta.url)
-  .pathname;
+const driverStub = fileURLToPath(
+  new URL('./src/core/db/driver-stub.ts', import.meta.url)
+);
 
 // Prefer wrangler.jsonc over the build-time env, which can be polluted by
 // .env.local (e.g. DATABASE_PROVIDER=sqlite for local dev).
@@ -80,6 +82,11 @@ export default defineConfig({
           ...(keepPostgres ? {} : { postgres: driverStub }),
         }
       : {},
+  },
+  optimizeDeps: {
+    // Loaded on the first video export. Found late, Vite would reload the
+    // page in development and throw the player's recording away.
+    include: ['mediabunny', '@mediabunny/aac-encoder'],
   },
   plugins: [
     // MDX must run before the react plugin so JSX in compiled MDX gets transformed.

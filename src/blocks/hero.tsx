@@ -1,42 +1,44 @@
-import { ArrowRight } from 'lucide-react';
+import { DEFAULT_CLIP } from '@/features/dubbing/clips';
+import { Mic } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
-import { envConfigs } from '@/config';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
+import { ExamplePlayer } from '@/blocks/dubbing/example-player';
+import { PacedText } from '@/components/paced-text';
 import { buttonVariants } from '@/components/ui/button';
-import { DotPattern } from '@/components/ui/dot-pattern';
 
 export function Hero() {
   return (
-    <section className="relative isolate flex flex-col items-center justify-center overflow-hidden px-4 pt-24 pb-20 sm:pt-40 sm:pb-32">
-      <DotPattern
-        className={cn(
-          '[mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)]',
-          'text-foreground/15'
-        )}
-      />
-      <div className="relative max-w-3xl space-y-8 text-center">
-        <p className="text-muted-foreground text-xs tracking-[0.25em] uppercase">
-          {envConfigs.app_name}
-        </p>
-        <h1 className="text-foreground font-serif text-5xl leading-[1.1] font-normal tracking-tight sm:text-6xl lg:text-7xl">
-          {m['landing.hero.headline']()}
+    <section className="px-4 pt-5 sm:px-6 lg:px-10 lg:pt-8">
+      <div className="@container mx-auto flex max-w-[84rem] flex-col lg:grid lg:grid-cols-[auto_minmax(17rem,1fr)] lg:gap-x-12">
+        <h1 className="font-display text-[clamp(2.1rem,10.6cqi,4.5rem)] leading-[1.02] font-extrabold tracking-[-0.02em] lg:col-span-2 lg:text-[min(8.35cqi,7.2rem)] lg:leading-[0.95]">
+          <PacedText
+            text={m['landing.hero.headline']()}
+            widths={[75, 75, 125, 150, 115, 75, 75, 126]}
+            breakAfter={4}
+            className="spoken"
+          />
         </h1>
-        <p className="text-muted-foreground mx-auto max-w-2xl text-lg leading-relaxed sm:text-xl">
-          {m['landing.hero.subheadline']()}
-        </p>
-
-        <div className="flex items-center justify-center gap-3 pt-4">
+        <div className="mt-4 lg:col-start-2 lg:row-start-2 lg:mt-9 lg:self-end">
+          <p className="text-muted-foreground max-w-[34rem] text-base leading-relaxed text-pretty sm:text-lg lg:text-xl">
+            {m['landing.hero.subheadline']()}
+          </p>
+        </div>
+        {/* Sized by what is left of the window, so the button stays in view. */}
+        <div className="mt-5 min-w-0 lg:row-span-2 lg:row-start-2 lg:mt-9 lg:w-[clamp(34rem,calc((100dvh-28rem)*16/9),54rem)]">
+          <ExamplePlayer clip={DEFAULT_CLIP} />
+        </div>
+        <div className="mt-5 lg:col-start-2 lg:row-start-3 lg:mt-7">
           <Link
-            href="/pricing"
+            href={`/play/${DEFAULT_CLIP.id}`}
             className={cn(
-              buttonVariants({ size: 'lg' }),
-              'h-12 gap-2 rounded-full px-8'
+              buttonVariants(),
+              'h-14 w-full rounded-xl px-7 text-lg font-semibold sm:w-auto [&_svg]:size-5!'
             )}
           >
+            <Mic />
             {m['landing.hero.cta']()}
-            <ArrowRight className="size-4" />
           </Link>
         </div>
       </div>

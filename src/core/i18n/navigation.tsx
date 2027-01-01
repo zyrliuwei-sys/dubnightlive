@@ -27,7 +27,9 @@ export function Link({ href, locale, prefetch, ...rest }: LinkProps) {
     return <a href={href} {...rest} />;
   }
   const Comp = RouterLink as any;
-  return <Comp to={href} {...rest} />;
+  // The router takes the fragment separately; inside `to` it would be escaped.
+  const [to, hash] = href.split('#');
+  return <Comp to={to || '/'} hash={hash} {...rest} />;
 }
 
 export function usePathname(): string {

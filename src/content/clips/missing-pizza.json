@@ -1,0 +1,31 @@
+{
+  "id": "missing-pizza",
+  "version": 1,
+  "title": "The Missing Pizza",
+  "tagline": "A detective, an empty box and one very full cat.",
+  "themes": ["mystery", "animals"],
+  "durationMs": 15000,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": { "A": "Detective", "B": "Cat" },
+  "cues": [
+    { "role": "A", "inMs": 1000, "outMs": 3500, "text": "Where is the pizza?" },
+    { "role": "B", "inMs": 4200, "outMs": 6600, "text": "I have a theory." },
+    {
+      "role": "A",
+      "inMs": 7500,
+      "outMs": 9800,
+      "text": "Why are you chewing?"
+    },
+    {
+      "role": "B",
+      "inMs": 10800,
+      "outMs": 14000,
+      "text": "Evidence is delicious."
+    }
+  ]
+}

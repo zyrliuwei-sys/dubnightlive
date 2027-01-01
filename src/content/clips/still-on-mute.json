@@ -1,0 +1,41 @@
+{
+  "id": "still-on-mute",
+  "version": 1,
+  "title": "You're Still on Mute",
+  "tagline": "The boss is giving a great speech. To a lamp.",
+  "themes": ["office"],
+  "durationMs": 12000,
+  "language": "en",
+  "assetStatus": "test",
+  "video": "video.mp4",
+  "backing": "backing.m4a",
+  "poster": "poster.webp",
+  "sample": "sample.mp4",
+  "roles": { "A": "Coworker", "B": "Boss" },
+  "cues": [
+    {
+      "role": "A",
+      "inMs": 1000,
+      "outMs": 2900,
+      "text": "Sir? You're still on mute."
+    },
+    {
+      "role": "B",
+      "inMs": 3600,
+      "outMs": 5900,
+      "text": "Great point, Linda. I love it."
+    },
+    {
+      "role": "A",
+      "inMs": 6700,
+      "outMs": 8600,
+      "text": "Sir, that is a lamp."
+    },
+    {
+      "role": "B",
+      "inMs": 9300,
+      "outMs": 11300,
+      "text": "Finally, someone bright."
+    }
+  ]
+}

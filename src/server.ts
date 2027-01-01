@@ -21,6 +21,17 @@ let cfEnvPromise: Promise<void> | null = null;
 
 function ensureCloudflareEnv(): Promise<void> {
   if (!cfEnvPromise) {
+    // Nitro runs SSR in a separate context from Vite's configureServer hook.
+    // Resolve the binding here, where the app's DB singleton is created.
+    if (import.meta.env.DEV && envConfigs.database_provider === 'd1') {
+      cfEnvPromise = import('./core/db/d1-dev')
+        .then(({ connectDevD1 }) => connectDevD1())
+        .catch((error) => {
+          cfEnvPromise = null;
+          throw error;
+        });
+      return cfEnvPromise;
+    }
     cfEnvPromise = import(/* @vite-ignore */ CF_WORKERS_MODULE)
       .then((mod) => {
         (globalThis as any).__CF_ENV__ = mod.env;

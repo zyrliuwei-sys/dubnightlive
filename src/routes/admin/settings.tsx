@@ -306,6 +306,10 @@ function AdminSettingsPage() {
               const groupSettings = tabSettings.filter(
                 (s) =>
                   s.group === group.name &&
+                  !(
+                    configs.r2_use_binding === 'true' &&
+                    (s.name === 'r2_access_key' || s.name === 'r2_secret_key')
+                  ) &&
                   // Appearance options only show once the switch is on.
                   (s.group !== 'appearance' ||
                     s.name === APPEARANCE_ENABLED_KEY ||

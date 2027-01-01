@@ -46,6 +46,30 @@ exports, permission codes, and behavior that changes for end users.
 
 ---
 
+## 2027-01-01: Optional R2 binding
+
+Existing S3 credentials keep working. To use Cloudflare's native R2 binding,
+set `r2_buckets` in `wrangler.jsonc` with binding `BUCKET` and set
+`vars.R2_BUCKET_NAME` to the same bucket name. For local development with
+remote D1, mark the R2 binding `remote: true` to use that bucket too.
+In Admin → Settings → Storage, enable the binding, enter the matching bucket
+name and its public HTTPS domain, then save. Files in a bucket with a public
+domain are accessible to anyone with their URLs.
+
+## 2027-01-01: D1 in local development
+
+To use the same D1 as your Worker, set `DATABASE_PROVIDER=d1` and leave
+`DATABASE_URL` empty in `.env.development`. In `wrangler.jsonc`, set
+`"remote": true` on the `DB` binding and sign in with Wrangler. Local app
+writes now change the live database. The D1 test suite keeps its own local DB.
+Use the same `CONFIG_ENCRYPTION_KEY` in development and the Worker secret
+store so both environments can read encrypted settings.
+
+Generate and review migrations with `pnpm db:generate`, then apply approved
+SQL with `pnpm exec wrangler d1 migrations apply DB --remote`. Drizzle Kit
+and the RBAC scripts no longer fall back to `data/local.db` for D1. For a
+fresh RBAC seed, follow the temporary SQLite import in `deploy-cloudflare`.
+
 ## 2026-11-14: SeeAPI credential settings and portable installer
 
 Admin → Settings → AI now includes SeeAPI (`seeapi_base_url`,

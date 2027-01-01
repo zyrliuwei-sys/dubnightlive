@@ -1,0 +1,193 @@
+<!doctype html><meta charset="utf-8" /><title>DubNightLive brand board</title
+><link rel="stylesheet" href="brand.css" />
+<style>
+  body {
+    width: 1600px;
+    padding: 72px;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  h2 {
+    font: 700 24px/1.1 Anybody;
+    font-stretch: 125%;
+    margin: 88px 0 26px;
+  }
+  p {
+    color: var(--haze);
+    max-width: 760px;
+  }
+  .hero img {
+    width: 100%;
+    display: block;
+  }
+  .row {
+    display: grid;
+    gap: 20px;
+  }
+  .marks {
+    grid-template-columns: 1.5fr 1.5fr 1fr;
+  }
+  .marks > div {
+    height: 230px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+  }
+  .sw {
+    grid-template-columns: 2.4fr 1.3fr 1.1fr 1.6fr 1.2fr 1.2fr;
+  }
+  .sw div {
+    height: 250px;
+    border-radius: 8px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .sw b {
+    font-size: 20px;
+  }
+  .type {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 64px;
+    align-items: end;
+  }
+  .w div {
+    font-size: 74px;
+    line-height: 1.12;
+  }
+  .band {
+    background: var(--film);
+    height: 112px;
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .band i {
+    position: absolute;
+    left: 220px;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: var(--screen);
+  }
+  .band div {
+    position: absolute;
+    top: 20px;
+    height: 72px;
+    border-radius: 4px;
+    color: var(--ink);
+    padding: 0 20px;
+    font: 700 38px/72px Anybody;
+    white-space: nowrap;
+  }
+  .btn {
+    display: inline-block;
+    height: 56px;
+    border-radius: 8px;
+    padding: 0 28px;
+    font: 600 20px/56px Figtree;
+    margin-right: 12px;
+  }
+  .rules {
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+  }
+  .rules p {
+    margin-bottom: 14px;
+    color: var(--screen);
+  }
+</style>
+<div class="hero"><img src="../../docs/brand/wordmark-light.svg" /></div>
+<h2>Logo</h2>
+<div class="row marks">
+  <div style="background: var(--film)">
+    <img src="../../docs/brand/lockup-light.svg" width="400" />
+  </div>
+  <div style="background: var(--screen)">
+    <img src="../../docs/brand/lockup-dark.svg" width="400" />
+  </div>
+  <div style="background: var(--curtain)">
+    <img src="../../public/logo.svg" width="128" />
+  </div>
+</div>
+<p style="margin-top: 20px">
+  The mark is a cue strip seen up close: one line about to be spoken, one line
+  already running, and the bar they cross.
+</p>
+<h2>Color</h2>
+<div class="row sw">
+  <div style="background: var(--night); border: 1px solid var(--curtain)">
+    <b>Night</b>page<br />oklch(0.255 0.105 266)
+  </div>
+  <div style="background: var(--curtain)">
+    <b>Curtain</b>panels<br />0.36 0.12 265
+  </div>
+  <div style="background: var(--film)">
+    <b>Film</b>cue strip<br />0.175 0.065 267
+  </div>
+  <div style="background: var(--screen); color: var(--ink)">
+    <b>Screen</b>text, buttons<br />0.975 0.01 258
+  </div>
+  <div style="background: var(--a); color: var(--ink)">
+    <b>Voice A</b>marigold<br />0.84 0.145 80
+  </div>
+  <div style="background: var(--b); color: var(--ink)">
+    <b>Voice B</b>blush<br />0.83 0.095 2
+  </div>
+</div>
+<h2>Type</h2>
+<div class="row type">
+  <div class="w d">
+    <div style="font-stretch: 60%">Say it fast</div>
+    <div style="font-stretch: 100%">Say it straight</div>
+    <div style="font-stretch: 150%">Say it slow</div>
+  </div>
+  <div>
+    <p style="color: var(--screen); font-size: 26px; line-height: 1.35">
+      Anybody for titles. Each word is as wide as it takes to say.
+    </p>
+    <p style="margin-top: 14px">
+      Figtree for everything you read or press. It stays at one width, so the
+      titles do the acting.
+    </p>
+  </div>
+</div>
+<h2>Cue strip</h2>
+<div class="band">
+  <div style="left: 244px; background: var(--a); font-stretch: 118%">
+    Where is the pizza?
+  </div>
+  <div style="left: 860px; background: var(--b); font-stretch: 150%">
+    I have a theory.
+  </div>
+  <i></i>
+</div>
+<h2>Controls</h2>
+<span class="btn" style="background: var(--screen); color: var(--ink)"
+  >Start Recording</span
+><span class="btn" style="border: 1px solid oklch(0.47 0.11 265)"
+  >Watch Example</span
+>
+<h2>Rules</h2>
+<div class="row rules">
+  <div>
+    <p>
+      Color belongs to the voices. Marigold and blush are for spoken cues, never
+      for buttons or links.
+    </p>
+    <p>
+      Mix widths inside one headline per page. Other titles keep a single width
+      each.
+    </p>
+  </div>
+  <div>
+    <p>Corners are 8 px on panels and buttons, 4 px on cues.</p>
+    <p>
+      Never recolor the mark, stretch the finished wordmark or set it on a busy
+      picture.
+    </p>
+  </div>
+</div>

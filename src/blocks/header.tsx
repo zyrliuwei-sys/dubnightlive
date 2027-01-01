@@ -3,10 +3,11 @@ import { SiteHeader } from '@/components/site-header';
 
 export function Header() {
   const navLinks = [
-    { href: '/#features', label: m['landing.nav.features']() },
-    { href: '/pricing', label: m['landing.nav.pricing']() },
-    { href: '/blog', label: m['landing.nav.blog']() },
+    { href: '/#clips', label: m['landing.nav.clips']() },
+    { href: '/#how-it-works', label: m['landing.nav.how']() },
+    { href: '/mic-test', label: m['landing.nav.mic']() },
   ];
 
-  return <SiteHeader navLinks={navLinks} />;
+  // Playing needs no account, so visitors are never nudged to make one.
+  return <SiteHeader navLinks={navLinks} guestAction={false} />;
 }

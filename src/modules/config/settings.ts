@@ -925,6 +925,14 @@ export function getSettings(): Setting[] {
     // ─── Storage / R2 ────────────────────────────────────────────────
     // Keys mirror the legacy schema (`r2_*`) so existing DB config is read as-is.
     {
+      name: 'r2_use_binding',
+      title: 'Use Cloudflare R2 binding',
+      type: 'switch',
+      defaultValue: 'false',
+      group: 'r2',
+      tab: 'storage',
+    },
+    {
       name: 'r2_access_key',
       title: 'Cloudflare Access Key',
       type: 'text',
