@@ -17,7 +17,7 @@ export function HowItWorks() {
         {STEPS.map((step) => (
           <li
             key={step}
-            className="border-foreground grid items-center gap-x-[5vw] gap-y-5 border-t-2 py-8 lg:grid-cols-[1.4fr_1fr]"
+            className="border-foreground grid items-center gap-x-16 gap-y-5 border-t-2 py-8 lg:grid-cols-[1.4fr_1fr]"
           >
             <div>
               <h3 className="font-display text-2xl sm:text-3xl">

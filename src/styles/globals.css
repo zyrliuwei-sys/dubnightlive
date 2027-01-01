@@ -365,8 +365,10 @@
   }
 }
 
+/* Side margins of public pages. Backgrounds and rules run the full width, the
+   content stops at 88rem. Use it on full-width boxes: % is of the parent. */
 @utility page-x {
-  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+  padding-inline: max(clamp(1.25rem, 4vw, 4.5rem), (100% - 88rem) / 2);
 }
 
 @layer utilities {

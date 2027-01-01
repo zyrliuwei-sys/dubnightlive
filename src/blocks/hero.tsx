@@ -23,7 +23,7 @@ export function Hero() {
     <section className="pt-3 pb-14 lg:pb-16">
       <div className="page-x overflow-hidden">
         <p className="text-base sm:text-lg">{m['dub.slug.home']()}</p>
-        <h1 className="font-display mt-4 text-[22vw] leading-[0.84] tracking-[-0.075em]! sm:text-[12.1vw] sm:whitespace-nowrap">
+        <h1 className="font-display mt-4 text-[22vw] leading-[0.84] tracking-[-0.075em]! sm:text-[min(12.1vw,11.6rem)] sm:whitespace-nowrap">
           {words.slice(0, cut)}
           <span className="sr-only">. {words.slice(cut + 2)}</span>
         </h1>

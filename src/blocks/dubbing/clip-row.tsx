@@ -10,7 +10,7 @@ export function ClipRow({ clip }: { clip: Clip }) {
   return (
     <Link
       href={`/play/${clip.id}`}
-      className="page-x border-foreground group focus-visible:outline-ring grid items-start gap-x-[3vw] gap-y-6 border-t-2 py-10 outline-none focus-visible:outline-4 focus-visible:-outline-offset-8 lg:grid-cols-[3ch_1fr_1.1fr] lg:py-12"
+      className="page-x border-foreground group focus-visible:outline-ring grid items-start gap-x-[min(3vw,3rem)] gap-y-6 border-t-2 py-10 outline-none focus-visible:outline-4 focus-visible:-outline-offset-8 lg:grid-cols-[3ch_1fr_1.1fr] lg:py-12"
     >
       <span aria-hidden="true" className="text-lg max-lg:hidden">
         {CLIPS.indexOf(clip) + 1}

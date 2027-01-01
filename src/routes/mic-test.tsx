@@ -83,8 +83,8 @@ function MicTestPage() {
   return (
     <PageShell>
       <Header />
-      <main className="grid flex-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="page-x py-12 sm:py-16 lg:pr-16">
+      <main className="lg:page-x grid flex-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <div className="max-lg:page-x py-12 sm:py-16 lg:pr-16">
           <h1 className="font-display text-4xl leading-none text-balance sm:text-7xl">
             {m['dub.mictest.headline']()}
           </h1>
@@ -138,7 +138,7 @@ function MicTestPage() {
             {m['dub.mictest.play']()}
           </Link>
         </div>
-        <section className="page-x border-foreground py-12 max-lg:border-t-2 sm:py-16 lg:border-l-2 lg:pl-14">
+        <section className="max-lg:page-x border-foreground py-12 max-lg:border-t-2 sm:py-16 lg:border-l-2 lg:pl-14">
           <h2 className="font-display text-3xl leading-none text-balance sm:text-4xl">
             {m['dub.mictest.fix_title']()}
           </h2>

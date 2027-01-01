@@ -4,18 +4,18 @@ import { TITLE } from '@/components/page-shell';
 
 const WAYS = ['solo', 'pair', 'room'] as const;
 
-/** Who is in it tonight, laid out like dialogue: a cue, then the lines. */
+/** Who is in it tonight: a cue, then the lines. */
 export function WaysToPlay() {
   return (
     <section className="page-x border-foreground border-t-2 py-20 sm:py-28">
       <h2 className={TITLE}>{m['dub.ways.title']()}</h2>
-      <dl className="mx-auto mt-12 max-w-[46rem] space-y-10 sm:mt-16">
+      <dl className="mt-10 grid gap-x-12 gap-y-10 sm:mt-14 lg:grid-cols-3">
         {WAYS.map((way) => (
-          <div key={way}>
-            <dt className="text-center text-xl font-bold uppercase sm:text-2xl">
+          <div key={way} className="border-foreground border-t-2 pt-6">
+            <dt className="text-xl font-bold uppercase sm:text-2xl">
               {tDynamic(`dub.ways.${way}.title`)}
             </dt>
-            <dd className="mt-2 text-lg leading-relaxed sm:px-10">
+            <dd className="mt-3 max-w-[38rem] text-lg leading-relaxed">
               {tDynamic(`dub.ways.${way}.body`)}
             </dd>
           </div>

@@ -150,7 +150,7 @@ export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
       className={cn(
         'flex flex-col',
         beside
-          ? 'lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-[3vw] lg:px-[clamp(1.25rem,4vw,4.5rem)]'
+          ? 'lg:page-x lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-[min(3vw,3rem)]'
           : 'lg:min-h-[calc(100dvh-4rem)]'
       )}
     >
@@ -164,7 +164,7 @@ export function Studio({ clip, embed }: { clip: Clip; embed?: Embed }) {
           className={cn(
             'border-foreground mx-auto overflow-hidden bg-[var(--band)] max-lg:border-y-3 lg:border-3',
             beside
-              ? 'lg:w-[min(54vw,calc((100dvh-24rem)*16/9))] lg:min-w-[28rem]'
+              ? 'lg:w-[min(54vw,48rem,calc((100dvh-24rem)*16/9))] lg:min-w-[28rem]'
               : 'lg:w-[min(100%,calc((100dvh-29rem)*16/9),70rem)] lg:min-w-[30rem]'
           )}
         >
