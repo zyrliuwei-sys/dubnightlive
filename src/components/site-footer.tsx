@@ -44,7 +44,8 @@ export function SiteFooter({
   notice?: string;
   badges?: ReactNode;
 }) {
-  const year = new Date().getFullYear();
+  // Use the same year on Workers and in the browser across time zones.
+  const year = new Date().getUTCFullYear();
 
   return (
     <footer className="border-foreground border-t-2">
